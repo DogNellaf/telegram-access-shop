@@ -48,6 +48,7 @@ services:
       <<: *shop_environment
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       TELEGRAM_TEST_MODE: ${TELEGRAM_TEST_MODE:-1}
+      TELEGRAM_DEMO_MODE: ${TELEGRAM_DEMO_MODE:-1}
       SUPPORT_CONTACT: ${SUPPORT_CONTACT:-Обратитесь к владельцу бота с номером заказа.}
     command: [python, manage.py, runbot]
 volumes:

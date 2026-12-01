@@ -70,4 +70,5 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16384
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 TELEGRAM_TEST_MODE = os.getenv("TELEGRAM_TEST_MODE", "1") == "1"
+TELEGRAM_DEMO_MODE = os.getenv("TELEGRAM_DEMO_MODE", "1") == "1"
 SUPPORT_CONTACT = os.getenv("SUPPORT_CONTACT", "Обратитесь к владельцу бота с номером заказа.")

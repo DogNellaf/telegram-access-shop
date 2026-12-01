@@ -209,6 +209,7 @@ class FakeBot:
         self.calls.append(("document", args))
 
 
+@override_settings(TELEGRAM_DEMO_MODE=False)
 class BotTests(TestCase):
     def setUp(self):
         seed()
@@ -288,12 +289,150 @@ class BotTests(TestCase):
         handle_update(self.bot, {"message": {"from": {"id": 101}, "chat": {"type": "private"}, "text": "/paysupport"}})
         self.assertEqual(self.bot.calls[-1][0], "sendMessage")
 
+    def test_native_mode_rejects_demo_checkout_button(self):
+        handle_update(
+            self.bot,
+            {
+                "callback_query": {
+                    "id": "cb",
+                    "from": {"id": 101},
+                    "data": "demo-pay:" + str(self.order.id),
+                    "message": {"chat": {"type": "private", "id": 101}},
+                }
+            },
+        )
+        self.assertFalse(Grant.objects.exists())
+        self.assertIn("больше неактивна", self.bot.calls[-1][1]["text"])
+
     def test_adapter_test_url_and_token_safe_error(self):
         client = BotClient("secret-token", test=True)
         self.assertTrue(client.base.endswith("/test/"))
         with patch("shop.telegram.urlopen", side_effect=TimeoutError), self.assertRaises(TelegramError) as error:
             client.call("getMe")
         self.assertNotIn("secret-token", str(error.exception))
+
+
+@override_settings(TELEGRAM_DEMO_MODE=True)
+class DemoBotTests(TestCase):
+    def setUp(self):
+        seed()
+        self.bot = FakeBot()
+
+    def callback(self, data, user_id=101):
+        handle_update(
+            self.bot,
+            {
+                "callback_query": {
+                    "id": "cb",
+                    "from": {"id": user_id},
+                    "data": data,
+                    "message": {"chat": {"type": "private", "id": user_id}},
+                }
+            },
+        )
+
+    def buy(self, sku="brief"):
+        self.callback("buy:" + sku)
+        return Order.objects.latest("created_at")
+
+    def test_catalog_and_confirmation_disclose_simulation_without_invoice(self):
+        handle_update(self.bot, {"message": {"from": {"id": 101}, "chat": {"type": "private"}, "text": "/start"}})
+        self.assertIn("Stars не списываются", self.bot.calls[-1][1]["text"])
+        order = self.buy()
+        self.assertTrue(order.workspace.is_demo)
+        self.assertEqual(order.workspace.telegram_mode, "demo")
+        self.assertIn("Stars не списываются", self.bot.calls[-1][1]["text"])
+        self.assertFalse(any(method == "sendInvoice" for method, _ in self.bot.calls))
+        self.assertFalse(Grant.objects.exists())
+        with self.assertRaises(services.ShopError):
+            services.content(order.workspace, order.id)
+
+    def test_confirm_replay_and_download(self):
+        order = self.buy("library")
+        self.callback("demo-pay:" + str(order.id))
+        end = Grant.objects.get(order=order).ends_at
+        self.callback("demo-pay:" + str(order.id))
+        self.assertEqual(Grant.objects.count(), 1)
+        self.assertEqual(Grant.objects.get(order=order).ends_at, end)
+        self.assertEqual(Receipt.objects.get().charge_id, "demo:" + str(order.id))
+        self.assertIn("Stars не списывались", self.bot.calls[-1][1]["text"])
+        self.assertIn("без списания", Event.objects.get(order=order, kind="paid").text)
+        self.callback("orders")
+        self.assertIn("Демо-покупки", self.bot.calls[-1][1]["text"])
+        self.callback("download:" + str(order.id))
+        self.assertEqual(self.bot.calls[-1][0], "document")
+        self.assertTrue(self.bot.calls[-1][1][2].startswith(b"PK"))
+
+    def test_manual_renewal_extends_access_once(self):
+        first = self.buy("library")
+        self.callback("demo-pay:" + str(first.id))
+        end = Grant.objects.get(order=first).ends_at
+        second = self.buy("library")
+        self.callback("demo-pay:" + str(second.id))
+        self.assertEqual(Grant.objects.get(order=second).ends_at, end + timedelta(days=30))
+
+    def test_demo_cannot_confirm_another_buyers_order(self):
+        order = self.buy()
+        with self.assertRaises(services.ShopError):
+            self.callback("demo-pay:" + str(order.id), user_id=102)
+        self.assertFalse(Grant.objects.exists())
+
+    def test_demo_checkout_cannot_settle_native_order(self):
+        workspace = Workspace.objects.create(telegram_id=101, is_demo=False)
+        native_order = services.create_order(workspace, "brief")
+        with self.assertRaises(services.ShopError):
+            self.callback("demo-pay:" + str(native_order.id))
+        with self.assertRaises(services.ShopError):
+            services.simulate_payment(workspace, native_order.id)
+        self.assertFalse(Receipt.objects.exists())
+
+    def test_cancelled_and_expired_demo_orders_cannot_be_confirmed(self):
+        cancelled = self.buy()
+        self.callback("demo-cancel:" + str(cancelled.id))
+        with self.assertRaises(services.ShopError):
+            self.callback("demo-pay:" + str(cancelled.id))
+        expired = self.buy()
+        Workspace.objects.filter(pk=expired.workspace_id).update(offset_seconds=960)
+        with self.assertRaises(services.ShopError):
+            self.callback("demo-pay:" + str(expired.id))
+        self.assertFalse(Grant.objects.exists())
+
+    def test_demo_disallows_native_precheckout(self):
+        handle_update(self.bot, {"pre_checkout_query": {"id": "pc"}})
+        self.assertEqual(self.bot.calls[-1][0], "answerPreCheckoutQuery")
+        self.assertFalse(self.bot.calls[-1][1]["ok"])
+
+    def test_demo_and_native_histories_are_separate_for_same_buyer(self):
+        demo_order = self.buy()
+        self.callback("demo-pay:" + str(demo_order.id))
+        with override_settings(TELEGRAM_DEMO_MODE=False):
+            self.callback("orders")
+            self.assertIn("пока нет покупок", self.bot.calls[-1][1]["text"])
+            self.callback("buy:brief")
+            self.assertEqual(self.bot.calls[-1][0], "sendInvoice")
+        self.assertEqual(Workspace.objects.filter(telegram_id=101).count(), 2)
+
+    def test_late_native_payment_is_recorded_after_switching_to_demo(self):
+        workspace = Workspace.objects.create(telegram_id=101, is_demo=False)
+        native_order = services.create_order(workspace, "brief")
+        handle_update(
+            self.bot,
+            {
+                "message": {
+                    "from": {"id": 101},
+                    "chat": {"type": "private"},
+                    "successful_payment": {
+                        "invoice_payload": "shop:" + str(native_order.id),
+                        "currency": "XTR",
+                        "total_amount": 49,
+                        "telegram_payment_charge_id": "tg-late",
+                    },
+                }
+            },
+        )
+        self.assertEqual(Grant.objects.get().order_id, native_order.id)
+        self.assertFalse(Grant.objects.get().order.workspace.is_demo)
+        self.assertIn("Оплата подтверждена", self.bot.calls[-1][1]["text"])
 
 
 class ConcurrencyTests(TransactionTestCase):

@@ -26,16 +26,35 @@ purchase extends the current end date; replaying the same payment does not.
 
 ## Telegram bot
 
-Digital goods inside Telegram use Stars (`XTR`), an empty provider token and
-exactly one price item. Goods are delivered only after `successful_payment`;
-pre-checkout checks the buyer, currency, amount and invoice lifetime.
+The bot has two independent switches: Telegram's environment and payment simulation.
+The safe default is `TELEGRAM_DEMO_MODE=1`: no Stars invoice is sent, and every
+checkout explicitly says that no Stars are debited. Confirming a demo purchase
+grants real downloadable ZIPs; cancellation, order history and manual renewal work.
 
-1. Create a separate bot with BotFather in the [Telegram test environment](https://core.telegram.org/bots/webapps#using-bots-in-the-test-environment).
-2. Copy `.env.example` to `.env`, add `TELEGRAM_TOKEN`, keep `TELEGRAM_TEST_MODE=1`.
+| Use | TELEGRAM_TEST_MODE | TELEGRAM_DEMO_MODE |
+| --- | --- | --- |
+| Public demo with an ordinary BotFather bot | `0` | `1` |
+| Native test Stars with a test-environment bot | `1` | `0` |
+| Real Stars (merchant setup required) | `0` | `0` |
+
+1. Copy `.env.example` to `.env`, add `TELEGRAM_TOKEN` from your own bot.
+2. Set both switches using the table. Android users can use the public demo.
 3. Configure `SUPPORT_CONTACT`. Set your own `SECRET_KEY` for bot-only operation.
 4. Run `docker compose --profile telegram up --build` and send `/start` to that bot.
 
-The adapter calls `/bot<token>/test/METHOD_NAME` in test mode. Real Telegram
+Native payments use Stars (`XTR`), an empty provider token and one price item.
+In this mode, delivery requires `successful_payment`; pre-checkout validates the
+buyer, amount, currency and invoice lifetime. Demo buttons cannot settle native
+orders. The same buyer has separate demo and Stars workspaces and histories.
+Demo receipts use a `demo:` prefix and their audit records explicitly disclose
+simulation. A verified late native receipt is still handled after a mode switch.
+
+Native test Stars require a separate bot created with BotFather inside the
+[Telegram test environment](https://core.telegram.org/bots/webapps#using-bots-in-the-test-environment).
+Registering a new test account can require the official iOS app; Desktop/Web login
+alone does not guarantee registration ([TDLib maintainer explanation](https://github.com/tdlib/td/issues/3370)).
+
+The adapter calls `/bot<token>/test/METHOD_NAME` when `TELEGRAM_TEST_MODE=1`. Real Telegram
 access requires that external account and token. Automated tests use a fake
 Bot API client; a live test payment is not claimed without those credentials.
 No Telegram token is included in this repository. Browser simulation never
@@ -73,7 +92,8 @@ Open `/admin/`. Orders and audit records are read-only; product prices and
 availability can be edited. Back up the `shop_data` PostgreSQL volume for real
 orders. Run `python manage.py purge_demo` daily: it removes only demo workspaces
 older than two days and expired Django sessions. It also runs on web startup.
-The bot process should have one polling instance per token. Failed Telegram
+The bot process should have one polling instance per token and a separate database
+per bot/environment. Failed Telegram
 requests keep the polling cursor for retry; grants remain idempotent.
 
 For embedding under a reverse proxy, set `APP_PREFIX=play/telegram-access-shop`,

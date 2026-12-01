@@ -57,12 +57,19 @@ class BotClient:
 
 def catalog_message(client, chat_id):
     products = Product.objects.filter(active=True).order_by("price")
-    keyboard = [[{"text": f"{p.title} · {p.price} Stars", "callback_data": "buy:" + p.sku}] for p in products]
+    unit = "демо-Stars" if settings.TELEGRAM_DEMO_MODE else "Stars"
+    keyboard = [[{"text": f"{p.title} · {p.price} {unit}", "callback_data": "buy:" + p.sku}] for p in products]
     keyboard.append([{"text": "Мои покупки", "callback_data": "orders"}])
+    notice = (
+        "Демо-магазин DogNellaf. Оплата имитируется, Stars не списываются. "
+        if settings.TELEGRAM_DEMO_MODE
+        else "Магазин цифровых материалов DogNellaf. "
+    )
     client.call(
         "sendMessage",
         chat_id=chat_id,
-        text="Практика — рабочие шаблоны. Выберите набор или доступ ко всей библиотеке на 30 дней. Продление вручную. /terms — условия, /paysupport — помощь с оплатой.",
+        text=notice
+        + "Выберите набор шаблонов или библиотеку на 30 дней. После покупки можно скачать настоящий ZIP. Продление вручную. /terms — условия, /paysupport — помощь.",
         reply_markup={"inline_keyboard": keyboard},
     )
 
@@ -70,10 +77,11 @@ def catalog_message(client, chat_id):
 def send_access(client, workspace, order):
     grant = order.grant
     until = grant.ends_at.strftime("%d.%m.%Y %H:%M UTC") if grant.ends_at else "без ограничения срока"
+    notice = "Демо-покупка завершена. Stars не списывались." if workspace.is_demo else "Оплата подтверждена."
     client.call(
         "sendMessage",
         chat_id=workspace.telegram_id,
-        text=f"Оплата подтверждена. Заказ {str(order.id)[:8].upper()}. Доступ: {until}.",
+        text=f"{notice} Заказ {str(order.id)[:8].upper()}. Доступ: {until}.",
         reply_markup={
             "inline_keyboard": [
                 [{"text": "Скачать материалы", "callback_data": "download:" + str(order.id)}],
@@ -86,8 +94,16 @@ def send_access(client, workspace, order):
 def handle_update(client, update):
     query = update.get("pre_checkout_query")
     if query:
+        if settings.TELEGRAM_DEMO_MODE:
+            client.call(
+                "answerPreCheckoutQuery",
+                pre_checkout_query_id=query["id"],
+                ok=False,
+                error_message="Магазин работает в демо-режиме без списания Stars. Откройте /start.",
+            )
+            return
         try:
-            workspace = Workspace.objects.get(telegram_id=query["from"]["id"], is_demo=False)
+            workspace = Workspace.objects.get(telegram_id=query["from"]["id"], telegram_mode="stars", is_demo=False)
             order_id = uuid.UUID(query["invoice_payload"].removeprefix("shop:"))
             services.precheckout(workspace, order_id, query["total_amount"], query["currency"], query["from"]["id"])
         except (Workspace.DoesNotExist, services.ShopError, KeyError, ValueError):
@@ -106,8 +122,12 @@ def handle_update(client, update):
     user_id = sender.get("id")
     if not isinstance(user_id, int) or message.get("chat", {}).get("type") != "private":
         return
-    workspace, _ = Workspace.objects.get_or_create(telegram_id=user_id, defaults={"is_demo": False})
     payment = message.get("successful_payment")
+    # A verified late receipt still belongs to the Stars workspace after a mode switch.
+    mode = "demo" if settings.TELEGRAM_DEMO_MODE and not payment else "stars"
+    workspace, _ = Workspace.objects.get_or_create(
+        telegram_id=user_id, telegram_mode=mode, defaults={"is_demo": mode == "demo"}
+    )
     if payment:
         order_id = uuid.UUID(payment["invoice_payload"].removeprefix("shop:"))
         order, _ = services.settle(
@@ -125,6 +145,23 @@ def handle_update(client, update):
         data = callback.get("data", "")
         if data.startswith("buy:"):
             order = services.create_order(workspace, data[4:])
+            if settings.TELEGRAM_DEMO_MODE:
+                client.call(
+                    "sendMessage",
+                    chat_id=user_id,
+                    text=(
+                        f"{order.title}\n{order.product.description}\n\n"
+                        f"Демо-цена {order.amount} Stars. Оплата имитируется, Stars не списываются. "
+                        "Подтвердите демо-покупку, чтобы получить материалы."
+                    ),
+                    reply_markup={
+                        "inline_keyboard": [
+                            [{"text": "Демо-покупка без списания", "callback_data": "demo-pay:" + str(order.id)}],
+                            [{"text": "Отменить", "callback_data": "demo-cancel:" + str(order.id)}],
+                        ]
+                    },
+                )
+                return
             client.call(
                 "sendInvoice",
                 chat_id=user_id,
@@ -136,6 +173,19 @@ def handle_update(client, update):
                 prices=[{"label": order.title, "amount": order.amount}],
                 start_parameter="shop",
             )
+            return
+        if data.startswith(("demo-pay:", "demo-cancel:")):
+            if not settings.TELEGRAM_DEMO_MODE:
+                client.call("sendMessage", chat_id=user_id, text="Демо-кнопка больше неактивна. Откройте /start.")
+                return
+            action, order_id = data.split(":", 1)
+            if action == "demo-pay":
+                order, _ = services.simulate_payment(workspace, uuid.UUID(order_id))
+                send_access(client, workspace, order)
+            else:
+                services.close_order(workspace, uuid.UUID(order_id), "cancelled")
+                client.call("sendMessage", chat_id=user_id, text="Демо-покупка отменена. Stars не списывались.")
+                catalog_message(client, user_id)
             return
         if data.startswith("download:"):
             order, data = services.content(workspace, uuid.UUID(data[9:]))
@@ -152,7 +202,8 @@ def handle_update(client, update):
             client.call(
                 "sendMessage",
                 chat_id=user_id,
-                text="\n".join(rows) or "У вас пока нет покупок.",
+                text=("Демо-покупки. Stars не списывались.\n\n" if settings.TELEGRAM_DEMO_MODE else "")
+                + ("\n".join(rows) or "У вас пока нет покупок."),
                 reply_markup={"inline_keyboard": keyboard},
             )
             return
@@ -163,7 +214,12 @@ def handle_update(client, update):
         client.call(
             "sendMessage",
             chat_id=user_id,
-            text="Демонстрационные цифровые материалы. Разовые наборы доступны без срока; библиотека — 30 дней с ручным продлением. Выдача после successful_payment. По вопросам оплаты: /paysupport. В тестовой среде используются тестовые Stars.",
+            text=(
+                "Демо-магазин DogNellaf. Оплата имитируется, Stars не списываются. Материалы выдаются после нажатия «Демо-покупка без списания». "
+                if settings.TELEGRAM_DEMO_MODE
+                else "Демонстрационные цифровые материалы. Выдача после подтверждения оплаты Telegram. "
+            )
+            + "Разовые наборы доступны без срока; библиотека — 30 дней с ручным продлением. По вопросам оплаты: /paysupport.",
         )
     else:
         catalog_message(client, user_id)

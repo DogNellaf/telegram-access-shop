@@ -116,8 +116,29 @@ def settle(workspace, order_id, charge_id, amount, currency="XTR", telegram_id=N
     Grant.objects.create(order=order, starts_at=now, ends_at=end)
     order.status, order.paid_at = "paid", now
     order.save(update_fields=["status", "paid_at"])
-    event(order, "paid", "Платёж подтверждён. Материалы доступны покупателю.", now)
+    event(
+        order,
+        "paid",
+        "Демо-покупка завершена без списания Stars."
+        if workspace.is_demo
+        else "Платёж подтверждён. Материалы доступны покупателю.",
+        now,
+    )
     return order, True
+
+
+@transaction.atomic
+def simulate_payment(workspace, order_id):
+    workspace = locked(workspace)
+    if not workspace.is_demo:
+        raise ShopError("Имитация доступна только для демо-покупок.", 403)
+    order = find_order(workspace, order_id)
+    charge_id = "demo:" + str(order.id)
+    if order.status != "paid":
+        precheckout(workspace, order.id, order.amount)
+    elif not Receipt.objects.filter(order=order, charge_id=charge_id).exists():
+        raise ShopError("Заказ не относится к этой демо-покупке.")
+    return settle(workspace, order.id, charge_id, order.amount)
 
 
 @transaction.atomic

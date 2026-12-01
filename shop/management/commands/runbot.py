@@ -14,7 +14,9 @@ class Command(BaseCommand):
         if not settings.TELEGRAM_TOKEN:
             raise CommandError("Set TELEGRAM_TOKEN for a dedicated bot")
         client = BotClient(settings.TELEGRAM_TOKEN, settings.TELEGRAM_TEST_MODE)
-        self.stdout.write("Telegram bot polling started (test=" + str(settings.TELEGRAM_TEST_MODE) + ")")
+        self.stdout.write(
+            f"Telegram bot polling started (test={settings.TELEGRAM_TEST_MODE}, demo={settings.TELEGRAM_DEMO_MODE})"
+        )
         while True:
             close_old_connections()
             cursor, _ = BotCursor.objects.get_or_create(name="telegram")
@@ -29,7 +31,12 @@ class Command(BaseCommand):
                 for update in sorted(updates, key=lambda u: "pre_checkout_query" not in u):
                     try:
                         handle_update(client, update)
-                    except (ShopError, ValueError, KeyError):
+                    except ShopError as exc:
+                        message = update.get("message") or update.get("callback_query", {}).get("message", {})
+                        chat = message.get("chat", {})
+                        if chat.get("type") == "private" and chat.get("id"):
+                            client.call("sendMessage", chat_id=chat["id"], text=str(exc) + " Откройте /start.")
+                    except (ValueError, KeyError):
                         self.stderr.write("Rejected an invalid or inaccessible bot action")
                 if updates:
                     cursor.value = max(u["update_id"] for u in updates) + 1

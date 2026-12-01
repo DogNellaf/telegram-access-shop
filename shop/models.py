@@ -8,11 +8,15 @@ from django.utils import timezone
 
 class Workspace(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    telegram_id = models.BigIntegerField(null=True, unique=True)
+    telegram_id = models.BigIntegerField(null=True)
+    telegram_mode = models.CharField(max_length=5, choices=[("stars", "Stars"), ("demo", "Demo")], default="stars")
     is_demo = models.BooleanField(default=True)
     offset_seconds = models.PositiveIntegerField(default=0)
     generation = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["telegram_id", "telegram_mode"], name="telegram_buyer_mode")]
 
     def now(self):
         return timezone.now() + timedelta(seconds=self.offset_seconds)
