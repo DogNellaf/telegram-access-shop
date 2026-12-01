@@ -12,6 +12,7 @@
   }
   function navigate(tab) {
     if (!['store','purchases','seller','bot'].includes(tab)) return;
+    const changed = current !== tab;
     current = tab;
     for (const key of ['store','purchases','seller','bot']) $('panel-' + key).hidden = key !== tab;
     document.querySelectorAll('[data-tab]').forEach(button => {
@@ -19,6 +20,7 @@
       if (button.dataset.tab === tab) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
     });
     $('main-content').scrollTop = 0;
+    if (changed && parent !== window) parent.postMessage({type:'access-shop:tab',tab},location.origin);
   }
   function statusBadge(order) { return `<span class="badge status-${esc(order.status)}">${esc(order.status_label)}</span>`; }
   function render() {
