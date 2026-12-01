@@ -1,0 +1,52 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: access_shop
+          POSTGRES_USER: access_shop
+          POSTGRES_PASSWORD: access_shop
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U access_shop" --health-interval 3s --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check . && ruff format --check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test --noinput
+      - run: python manage.py migrate --noinput && python manage.py seed_catalog && python manage.py collectstatic --noinput
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: python manage.py runserver 127.0.0.1:8097 --noreload &
+      - run: node tests/browser.mjs
+  image:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/dognellaf/telegram-access-shop:latest,ghcr.io/dognellaf/telegram-access-shop:sha-${{ github.sha }}

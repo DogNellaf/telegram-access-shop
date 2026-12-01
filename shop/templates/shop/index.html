@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}"><meta name="app-base" content="{{ base }}">
+<title>Практика — магазин рабочих шаблонов</title>
+<link rel="stylesheet" href="{% static 'shop/vendor/tabler.min.css' %}">
+<link rel="stylesheet" href="{% static 'shop/app.css' %}">
+<script defer src="{% static 'shop/app.js' %}"></script></head>
+<body{% if embedded %} class="embedded"{% endif %}><div class="app-shell">
+    <header class="shop-header"><a class="brand" href="{{ base }}" aria-label="Практика, главная"><span class="brand-mark" aria-hidden="true">П</span><span>практика<small>Рабочие шаблоны</small></span></a><button type="button" class="btn btn-outline-secondary" id="reset">Начать заново</button></header>
+    <aside class="demo-banner" aria-label="Режим демонстрации"><b>Интерактивное демо</b><span>Тестовая оплата Stars. Заказы и доступ обрабатывает сервер, материалы можно скачать. Данные видны только в вашей демосессии.</span></aside>
+    <nav class="shop-nav" aria-label="Разделы магазина">
+        <button type="button" class="nav-link active" data-tab="store" aria-current="page">Магазин</button>
+        <button type="button" class="nav-link" data-tab="purchases">Покупки <span id="purchase-count" class="count">0</span></button>
+        <button type="button" class="nav-link" data-tab="seller">Продавец</button>
+        <button type="button" class="nav-link" data-tab="bot">Бот</button>
+    </nav>
+    <main id="main-content">
+        <section id="panel-store" aria-labelledby="store-title">
+            <div class="section-heading"><div><p class="eyebrow">Меньше рутины. Больше ясности.</p><h1 id="store-title">От первого брифа<br>до сдачи проекта</h1><p class="lead-text">Готовые шаблоны для ежедневной работы.<br>Выберите набор, оплатите и заберите файлы.</p></div><div class="delivery-note"><span class="badge bg-blue-lt">Выдача сразу после оплаты</span><p>Разовые наборы — без срока.<br>Библиотека — на 30 дней.</p></div></div>
+            <div id="products" class="product-grid" aria-label="Товары"></div>
+            <div class="how-card"><b>Пройдите весь путь покупателя</b><ol><li>Выберите набор</li><li>Проведите тестовую оплату</li><li>Скачайте ZIP в покупках</li></ol><p>Затем откройте «Продавец»: тот же заказ уже появится в кабинете.</p></div>
+        </section>
+        <section id="panel-purchases" aria-labelledby="purchases-title" hidden>
+            <div class="section-heading compact"><div><p class="eyebrow">Ваши материалы</p><h1 id="purchases-title">Покупки и доступ</h1><p>Скачивайте файлы повторно, пока действует доступ.</p></div><button type="button" class="btn btn-outline-secondary" data-advance="31d">Пропустить 31 день</button></div>
+            <div id="purchases" class="purchase-list"></div>
+        </section>
+        <section id="panel-seller" aria-labelledby="seller-title" hidden>
+            <div class="section-heading compact"><div><p class="eyebrow">Кабинет продавца</p><h1 id="seller-title">Заказы под контролем</h1><p>Показаны только заказы вашей демосессии.</p></div><button type="button" class="btn btn-outline-secondary" data-advance="16m">Пропустить 16 минут</button></div>
+            <div id="metrics" class="metrics"></div>
+            <div class="card orders-card"><div class="card-header"><h2 class="card-title">История заказов</h2><span class="text-secondary">Суммы в тестовых Stars</span></div><div id="orders-table" class="table-responsive"></div></div>
+            <div id="event-log" class="event-log"></div>
+        </section>
+        <section id="panel-bot" aria-labelledby="bot-title" hidden>
+            <div class="section-heading compact"><div><p class="eyebrow">Telegram</p><h1 id="bot-title">От сообщения до покупки</h1><p>Предпросмотр сообщений по вашим заказам. Настоящий бот запускается отдельно с токеном.</p></div></div>
+            <div class="bot-layout"><div class="chat-preview"><header><span class="brand-mark" aria-hidden="true">П</span><div><b>Практика</b><small>Предпросмотр Telegram-бота</small></div></header><div id="bot-chat"></div><button type="button" class="btn btn-primary" data-open="store">Выбрать материалы</button></div><div class="card bot-help"><div class="card-body"><h2>Что делает настоящий бот</h2><p>Отправляет счёт в Stars, проверяет сумму и покупателя, ждёт подтверждение Telegram и открывает скачивание.</p><p>Команда «Мои покупки» возвращает историю, кнопка «Скачать материалы» проверяет доступ перед выдачей ZIP.</p><a href="https://core.telegram.org/bots/payments-stars" target="_blank" rel="noopener">Оплата цифровых товаров в Telegram</a></div></div></div>
+        </section>
+    </main>
+    <footer class="status-bar" role="status" aria-live="polite" id="status">Загружаем магазин…</footer>
+</div>
+<dialog id="checkout" aria-labelledby="checkout-title"><div class="checkout-head"><span class="badge bg-blue-lt">Тестовый счёт</span><button type="button" class="btn btn-icon btn-ghost-secondary" id="close-checkout" aria-label="Закрыть окно оплаты">×</button></div><h2 id="checkout-title">Оплата заказа</h2><p id="checkout-product"></p><div id="checkout-price" class="checkout-price"></div><p class="text-secondary">Симуляция платежа: Stars не списываются. Выберите результат, который получит сервер.</p><p id="checkout-feedback" role="status" aria-live="polite"></p><div class="checkout-actions"><button type="button" class="btn btn-primary" data-payment="success">Оплатить успешно</button><button type="button" class="btn btn-outline-secondary" data-payment="failed">Оплата не прошла</button><button type="button" class="btn btn-outline-secondary" data-payment="cancelled">Отменить оплату</button><button type="button" class="btn btn-link" data-advance="16m">Пропустить срок счёта</button></div><p class="checkout-foot">Счёт действует 15 минут. Материалы выдаются после успешной оплаты.</p></dialog>
+</body></html>

@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+staticfiles/
+node_modules/
+test-results/
