@@ -7,7 +7,7 @@
 <script defer src="{% static 'shop/app.js' %}"></script></head>
 <body{% if embedded %} class="embedded"{% endif %}><div class="app-shell">
     <header class="shop-header"><a class="brand" href="{{ base }}" aria-label="Практика, главная"><span class="brand-mark" aria-hidden="true">П</span><span>практика<small>Рабочие шаблоны</small></span></a><button type="button" class="btn btn-outline-secondary" id="reset">Начать заново</button></header>
-    <aside class="demo-banner" aria-label="Режим демонстрации"><b>Интерактивное демо</b><span>Тестовая оплата Stars. Заказы и доступ обрабатывает сервер, материалы можно скачать. Данные видны только в вашей демосессии.</span></aside>
+    <aside class="demo-banner" aria-label="Режим демонстрации"><b>Интерактивное демо</b><span>{% if embedded %}Оплата тестовая, ZIP-файлы можно скачать.{% else %}Тестовая оплата Stars. Заказы и доступ обрабатывает сервер, материалы можно скачать. Данные видны только в вашей демосессии.{% endif %}</span></aside>
     <nav class="shop-nav" aria-label="Разделы магазина">
         <button type="button" class="nav-link active" data-tab="store" aria-current="page">Магазин</button>
         <button type="button" class="nav-link" data-tab="purchases">Покупки <span id="purchase-count" class="count">0</span></button>
@@ -16,7 +16,7 @@
     </nav>
     <main id="main-content">
         <section id="panel-store" aria-labelledby="store-title">
-            <div class="section-heading"><div><p class="eyebrow">Меньше рутины. Больше ясности.</p><h1 id="store-title">От первого брифа<br>до сдачи проекта</h1><p class="lead-text">Готовые шаблоны для ежедневной работы.<br>Выберите набор, оплатите и заберите файлы.</p></div><div class="delivery-note"><span class="badge bg-blue-lt">Выдача сразу после оплаты</span><p>Разовые наборы — без срока.<br>Библиотека — на 30 дней.</p></div></div>
+            <div class="section-heading"><div><p class="eyebrow">Меньше рутины. Больше ясности.</p><h1 id="store-title">{% if embedded %}Рабочие шаблоны для проекта{% else %}От первого брифа<br>до сдачи проекта{% endif %}</h1><p class="lead-text">Готовые шаблоны для ежедневной работы.<br>Выберите набор, оплатите и заберите файлы.</p></div><div class="delivery-note"><span class="badge bg-blue-lt">Выдача сразу после оплаты</span><p>Разовые наборы — без срока.<br>Библиотека — на 30 дней.</p></div></div>
             <div id="products" class="product-grid" aria-label="Товары"></div>
             <div class="how-card"><b>Пройдите весь путь покупателя</b><ol><li>Выберите набор</li><li>Проведите тестовую оплату</li><li>Скачайте ZIP в покупках</li></ol><p>Затем откройте «Продавец»: тот же заказ уже появится в кабинете.</p></div>
         </section>

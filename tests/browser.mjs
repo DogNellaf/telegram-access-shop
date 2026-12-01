@@ -104,5 +104,13 @@ try{
   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],'checkout');
  });
+ await check('embedded layout exposes the first purchase on the initial screen',async()=>{
+  await page.goto(base+'?embedded=1',{waitUntil:'networkidle'});await ready();
+  for(const [width,height]of[[1180,626],[368,620],[298,620]]){
+   await page.setViewportSize({width,height});
+   const geometry=await page.locator('#products [data-buy]').first().evaluate(button=>({button:button.getBoundingClientRect().bottom,main:document.querySelector('#main-content').getBoundingClientRect().bottom}));
+   assert.ok(geometry.button<=geometry.main+1,JSON.stringify({width,height,...geometry}));
+  }
+ });
  assert.deepEqual(errors,[]);console.log(`${checks.length} browser checks passed; no JavaScript errors`);
 }finally{await browser.close()}
