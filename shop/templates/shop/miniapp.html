@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="app-base" content="{{ base }}">
+  <title>DogNellaf · Магазин</title>
+  <link rel="stylesheet" href="{% static 'shop/miniapp-fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'shop/miniapp.css' %}">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="{% static 'shop/miniapp.js' %}"></script>
+</head>
+<body>
+  <div class="mini-shell">
+    <header class="mini-header"><a class="wordmark" href="{{ base }}">DOGNELLAF</a><span class="mode-label" id="mode-label">МАГАЗИН</span></header>
+    <div id="entry" class="entry"><p class="eyebrow">Цифровые материалы</p><h1>Магазин<br>в Telegram</h1><p id="entry-text">Подключаем ваши покупки…</p>{% if bot_username %}<a class="button primary" id="bot-link" href="https://t.me/{{ bot_username }}" hidden>Открыть бота</a>{% endif %}<button class="button" id="retry" type="button" hidden>Повторить подключение</button></div>
+    <div id="app" hidden>
+      <aside class="demo-notice" id="demo-notice" hidden><span>ДЕМО</span><p>Покупка без списания Stars.<br>Файлы и доступ можно проверить.</p></aside>
+      <nav class="mini-nav" aria-label="Разделы магазина"><button type="button" data-tab="store" aria-current="page">Магазин</button><button type="button" data-tab="purchases">Мои покупки <span id="purchase-count">0</span></button></nav>
+      <main>
+        <section id="store" aria-labelledby="store-title"><div class="section-intro"><p class="eyebrow">Материалы для работы</p><h1 id="store-title">От брифа<br>до сдачи проекта</h1><p>Выберите набор шаблонов<br>или доступ ко всей библиотеке.</p></div><div id="products" class="product-list"></div><details class="terms"><summary>Как устроен доступ</summary><p>Разовые наборы можно скачивать без ограничения срока. Библиотека доступна 30 дней. Новая покупка продлевает срок вручную, автоматических списаний нет.</p><p>Это демонстрационный магазин с вымышленными материалами.</p></details></section>
+        <section id="purchases" aria-labelledby="purchases-title" hidden><div class="section-intro"><p class="eyebrow">Файлы и доступ</p><h1 id="purchases-title">Ваши покупки</h1><p>Материалы можно получить повторно,<br>пока действует доступ.</p></div><button type="button" class="button refresh" id="refresh">Обновить покупки</button><div id="orders" class="purchase-list"></div></section>
+      </main>
+    </div>
+    <footer class="mini-footer"><span>DogNellaf</span><span>Цифровой магазин</span></footer>
+  </div>
+  <div class="notice" role="status" aria-live="polite" id="notice" hidden></div>
+  <dialog id="checkout" aria-labelledby="checkout-title"><div class="dialog-head"><span class="eyebrow" id="checkout-label">Подтверждение</span><button type="button" id="close-checkout" aria-label="Закрыть">×</button></div><h2 id="checkout-title">Ваш заказ</h2><p id="checkout-description"></p><div class="checkout-price" id="checkout-price"></div><p id="checkout-notice"></p><p class="dialog-feedback" id="checkout-feedback" role="status" aria-live="polite"></p><button type="button" class="button primary" id="confirm">Подтвердить покупку</button><button type="button" class="button" id="cancel">Отменить заказ</button></dialog>
+</body>
+</html>

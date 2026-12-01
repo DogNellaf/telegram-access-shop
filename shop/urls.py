@@ -2,9 +2,15 @@ from django.conf import settings
 from django.urls import path, re_path
 from django.views.static import serve
 
-from . import views
+from . import miniapp, views
 
 urlpatterns = [
+    path("miniapp/", miniapp.index),
+    path("miniapp/api/state", miniapp.state),
+    path("miniapp/api/orders", miniapp.create_order),
+    path("miniapp/api/orders/<uuid:order_id>/checkout", miniapp.checkout),
+    path("miniapp/api/orders/<uuid:order_id>/cancel", miniapp.cancel),
+    path("miniapp/api/orders/<uuid:order_id>/deliver", miniapp.deliver),
     path("", views.index),
     path("health", views.health),
     path("api/state", views.state),

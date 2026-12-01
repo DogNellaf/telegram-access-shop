@@ -2,8 +2,9 @@
 
 import json
 import uuid
-from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import ProxyHandler, Request, build_opener, urlopen
 
 from django.conf import settings
 
@@ -17,17 +18,25 @@ class TelegramError(Exception):
 
 class BotClient:
     def __init__(self, token, test=True):
-        self.base = "https://api.telegram.org/bot" + token + ("/test/" if test else "/")
+        self.base = settings.TELEGRAM_API_URL + "/bot" + token + ("/test/" if test else "/")
+
+    def open(self, request, timeout):
+        if settings.TELEGRAM_PROXY:
+            proxy = settings.TELEGRAM_PROXY
+            return build_opener(ProxyHandler({"http": proxy, "https": proxy})).open(request, timeout=timeout)
+        return urlopen(request, timeout=timeout)
 
     def call(self, method, **params):
         request = Request(
             self.base + method, data=json.dumps(params).encode(), headers={"Content-Type": "application/json"}
         )
         try:
-            with urlopen(request, timeout=35 if method == "getUpdates" else 6) as response:
+            with self.open(request, timeout=35 if method == "getUpdates" else 6) as response:
                 result = json.load(response)
-        except (URLError, TimeoutError, ValueError):
-            raise TelegramError("Telegram request failed; token and request URL omitted") from None
+        except HTTPError as exc:
+            raise TelegramError(f"Telegram {method} returned HTTP {exc.code}; request URL omitted") from None
+        except (URLError, TimeoutError, ValueError) as exc:
+            raise TelegramError(f"Telegram {method} failed ({type(exc).__name__}); request URL omitted") from None
         if not result.get("ok"):
             raise TelegramError("Telegram rejected " + method)
         return result["result"]
@@ -47,12 +56,24 @@ class BotClient:
             self.base + "sendDocument", data=body, headers={"Content-Type": "multipart/form-data; boundary=" + boundary}
         )
         try:
-            with urlopen(request, timeout=6) as response:
+            with self.open(request, timeout=6) as response:
                 result = json.load(response)
+        except HTTPError as exc:
+            raise TelegramError(f"Telegram sendDocument returned HTTP {exc.code}; request URL omitted") from None
         except (URLError, TimeoutError, ValueError):
             raise TelegramError("Telegram document delivery failed") from None
         if not result.get("ok"):
             raise TelegramError("Telegram rejected document delivery")
+
+
+def webapp_url():
+    value = settings.TELEGRAM_WEBAPP_URL
+    try:
+        url = urlsplit(value)
+        allowed = url.scheme == "https" or (settings.TELEGRAM_TEST_MODE and url.scheme == "http")
+        return value if allowed and url.hostname and not url.username and not url.password and not url.fragment else ""
+    except ValueError:
+        return ""
 
 
 def catalog_message(client, chat_id):
@@ -60,6 +81,8 @@ def catalog_message(client, chat_id):
     unit = "демо-Stars" if settings.TELEGRAM_DEMO_MODE else "Stars"
     keyboard = [[{"text": f"{p.title} · {p.price} {unit}", "callback_data": "buy:" + p.sku}] for p in products]
     keyboard.append([{"text": "Мои покупки", "callback_data": "orders"}])
+    if webapp_url():
+        keyboard.insert(0, [{"text": "Открыть магазин", "web_app": {"url": webapp_url()}}])
     notice = (
         "Демо-магазин DogNellaf. Оплата имитируется, Stars не списываются. "
         if settings.TELEGRAM_DEMO_MODE

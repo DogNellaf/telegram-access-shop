@@ -69,6 +69,11 @@ CSRF_TRUSTED_ORIGINS = list(filter(None, os.getenv("CSRF_TRUSTED_ORIGINS", "").s
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16384
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
+TELEGRAM_API_URL = os.getenv("TELEGRAM_API_URL", "https://api.telegram.org").rstrip("/")
+TELEGRAM_PROXY = os.getenv("TELEGRAM_PROXY", "")
 TELEGRAM_TEST_MODE = os.getenv("TELEGRAM_TEST_MODE", "1") == "1"
 TELEGRAM_DEMO_MODE = os.getenv("TELEGRAM_DEMO_MODE", "1") == "1"
+TELEGRAM_WEBAPP_URL = os.getenv("TELEGRAM_WEBAPP_URL", "")
+TELEGRAM_BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "")
+TELEGRAM_INIT_DATA_TTL = 3600
 SUPPORT_CONTACT = os.getenv("SUPPORT_CONTACT", "Обратитесь к владельцу бота с номером заказа.")

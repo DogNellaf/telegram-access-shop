@@ -28,6 +28,14 @@ services:
       APP_PREFIX: ${APP_PREFIX:-}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
       SECURE_COOKIES: ${SECURE_COOKIES:-0}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_API_URL: ${TELEGRAM_API_URL:-https://api.telegram.org}
+      TELEGRAM_PROXY: ${TELEGRAM_PROXY:-}
+      TELEGRAM_TEST_MODE: ${TELEGRAM_TEST_MODE:-1}
+      TELEGRAM_DEMO_MODE: ${TELEGRAM_DEMO_MODE:-1}
+      TELEGRAM_WEBAPP_URL: ${TELEGRAM_WEBAPP_URL:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
     ports:
       - "127.0.0.1:${PORT:-8097}:8000"
     healthcheck:
@@ -46,9 +54,6 @@ services:
         condition: service_healthy
     environment:
       <<: *shop_environment
-      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
-      TELEGRAM_TEST_MODE: ${TELEGRAM_TEST_MODE:-1}
-      TELEGRAM_DEMO_MODE: ${TELEGRAM_DEMO_MODE:-1}
       SUPPORT_CONTACT: ${SUPPORT_CONTACT:-Обратитесь к владельцу бота с номером заказа.}
     command: [python, manage.py, runbot]
 volumes:

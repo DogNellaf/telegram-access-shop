@@ -41,6 +41,6 @@ class Command(BaseCommand):
                 if updates:
                     cursor.value = max(u["update_id"] for u in updates) + 1
                     cursor.save(update_fields=["value"])
-            except TelegramError:
-                self.stderr.write("Telegram unavailable; cursor retained for retry")
+            except TelegramError as exc:
+                self.stderr.write(str(exc) + "; cursor retained for retry")
                 time.sleep(2)

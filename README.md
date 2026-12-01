@@ -66,6 +66,38 @@ See [Telegram's digital payments documentation](https://core.telegram.org/bots/p
 Checked 1 December 2026. Cards/SBP for digital goods inside Telegram are not
 implemented. This MVP has a fixed access period, not automatic recurring billing.
 
+## Telegram Mini App
+
+`/miniapp/` is a mobile storefront in the owner's dark exhibition-catalogue style.
+It uses the same buyer workspace and orders as the chat bot. Signed Telegram
+`initData` is verified on every request using HMAC-SHA-256 and a one-hour age limit;
+user IDs from JavaScript or browser sessions are never trusted. Opening the page
+outside Telegram shows an entry message and does not expose orders.
+
+1. Deploy this service behind HTTPS, including its `/miniapp/` and `assets/` paths.
+2. Set `TELEGRAM_WEBAPP_URL` to the full public `/miniapp/` URL and
+   `TELEGRAM_BOT_USERNAME` to the bot's username without `@`.
+3. Give both the web service and the polling bot the same token, payment mode and
+   database. Keep one polling process per token.
+4. Run `docker compose exec bot python manage.py configurebot` to set the menu.
+   New `/start` replies also include an inline Mini App button.
+
+Demo checkout explicitly charges nothing. Native checkout uses `createInvoiceLink`
+and `Telegram.WebApp.openInvoice`; access still requires a server-side receipt.
+The “Get ZIP in chat” action rechecks ownership/expiry and sends the real archive
+to the verified buyer via the bot. Browser-only controls such as time travel,
+seller data and reset are not exposed by the Mini App API. The official SDK is
+loaded from `telegram.org`; brand fonts are local and include their OFL licenses.
+
+The Mini App API uses a signed authorization header instead of session cookies;
+it allows no cross-origin requests. Its frame policy allows Telegram Web while
+the standalone storefront retains its same-origin frame restriction.
+
+For servers where Telegram is unreachable, use `TELEGRAM_API_URL` for your trusted
+Bot API relay or `TELEGRAM_PROXY` for an HTTP proxy. Both JSON requests and ZIP
+uploads use the same route. Error messages omit tokens, request URLs and proxy
+credentials. `WEB_CONCURRENCY=1` reduces web-worker memory on a small VPS.
+
 ## Payment consistency
 
 - PostgreSQL transactions lock the workspace and serialize grants/renewals.
@@ -112,6 +144,11 @@ npx playwright install chromium
 BASE_URL=http://127.0.0.1:8097/ node tests/browser.mjs
 ```
 
+Mini App browser checks use the fixed fake token `123:miniapp-test-token` in a
+separate QA instance, never the owner's token. Set `TELEGRAM_TOKEN` to that value
+for the QA server, then run `node tests/miniapp-browser.mjs`. The official SDK is
+stubbed only in browser tests; server-side signature checks and purchases are real.
+
 Backend tests cover payments, concurrent replay, downloads, expiry, renewal,
 isolation, CSRF, reset generation and Bot API messages. Browser checks exercise
 the complete purchase and seller flows at desktop, mobile and short heights,
@@ -122,7 +159,8 @@ and run axe WCAG A/AA checks. CI also builds and publishes the versioned image.
 `shop/services.py` owns orders, receipts, grants and downloads; `shop/views.py`
 contains the demo-only HTTP API; `shop/telegram.py` is the real Bot API adapter;
 `runbot` polls Telegram; `shop/catalog.py` contains fictional downloadable files.
-Tabler 1.7.5 components are vendored with the MIT license. No remote assets,
-analytics, generative artwork, client data or invented commercial results.
+Tabler 1.7.5 components are vendored with the MIT license. The Mini App loads
+the official Telegram SDK; the standalone storefront has no remote assets.
+No analytics, generative artwork, client data or invented commercial results.
 
 MIT.
