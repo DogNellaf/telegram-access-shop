@@ -376,6 +376,9 @@ class DemoBotTests(TestCase):
         with self.assertRaises(services.ShopError):
             self.callback("demo-pay:" + str(order.id), user_id=102)
         self.assertFalse(Grant.objects.exists())
+        self.callback("demo-pay:" + str(order.id))
+        with self.assertRaises(services.ShopError):
+            self.callback("download:" + str(order.id), user_id=102)
 
     def test_demo_checkout_cannot_settle_native_order(self):
         workspace = Workspace.objects.create(telegram_id=101, is_demo=False)
@@ -433,6 +436,9 @@ class DemoBotTests(TestCase):
         self.assertEqual(Grant.objects.get().order_id, native_order.id)
         self.assertFalse(Grant.objects.get().order.workspace.is_demo)
         self.assertIn("Оплата подтверждена", self.bot.calls[-1][1]["text"])
+        self.callback("download:" + str(native_order.id))
+        self.assertEqual(self.bot.calls[-1][0], "document")
+        self.assertTrue(self.bot.calls[-1][1][2].startswith(b"PK"))
 
 
 class ConcurrencyTests(TransactionTestCase):

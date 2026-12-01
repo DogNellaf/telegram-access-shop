@@ -188,7 +188,12 @@ def handle_update(client, update):
                 catalog_message(client, user_id)
             return
         if data.startswith("download:"):
-            order, data = services.content(workspace, uuid.UUID(data[9:]))
+            order_id = uuid.UUID(data[9:])
+            # Keep purchased files reachable after a payment-mode switch.
+            order_workspace = Workspace.objects.filter(telegram_id=user_id, order__id=order_id).first()
+            if not order_workspace:
+                raise services.ShopError("Заказ не найден.", 404)
+            order, data = services.content(order_workspace, order_id)
             client.document(user_id, order.product_id + "-templates.zip", data)
             return
         if data == "orders":
