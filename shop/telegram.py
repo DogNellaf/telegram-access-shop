@@ -11,6 +11,8 @@ from django.conf import settings
 from . import services
 from .models import Product, Workspace
 
+USER_AGENT = "telegram-access-shop (+https://github.com/DogNellaf/telegram-access-shop)"
+
 
 class TelegramError(Exception):
     pass
@@ -28,7 +30,9 @@ class BotClient:
 
     def call(self, method, **params):
         request = Request(
-            self.base + method, data=json.dumps(params).encode(), headers={"Content-Type": "application/json"}
+            self.base + method,
+            data=json.dumps(params).encode(),
+            headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
         )
         try:
             with self.open(request, timeout=35 if method == "getUpdates" else 6) as response:
@@ -53,7 +57,9 @@ class BotClient:
             + f"\r\n--{boundary}--\r\n".encode()
         )
         request = Request(
-            self.base + "sendDocument", data=body, headers={"Content-Type": "multipart/form-data; boundary=" + boundary}
+            self.base + "sendDocument",
+            data=body,
+            headers={"Content-Type": "multipart/form-data; boundary=" + boundary, "User-Agent": USER_AGENT},
         )
         try:
             with self.open(request, timeout=6) as response:

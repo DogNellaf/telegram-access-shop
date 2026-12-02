@@ -209,6 +209,19 @@ class MiniAppTests(TestCase):
 
 @override_settings(TELEGRAM_TOKEN=TOKEN, TELEGRAM_WEBAPP_URL="https://shop.example/miniapp/", TELEGRAM_TEST_MODE=False)
 class ConfigureBotTests(TestCase):
+    @patch("shop.telegram.urlopen")
+    def test_api_and_upload_identify_the_client_to_the_relay(self, opener):
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.read.return_value = b'{"ok":true,"result":{}}'
+        opener.return_value = response
+        client = BotClient(TOKEN, False)
+        client.call("getMe")
+        client.document(101, "test.zip", b"PK")
+        for call in opener.call_args_list:
+            self.assertTrue(call.args[0].get_header("User-agent").startswith("telegram-access-shop"))
+
     @override_settings(TELEGRAM_PROXY="http://proxy.example:3128", TELEGRAM_API_URL="https://relay.example")
     @patch("shop.telegram.build_opener")
     def test_api_and_document_delivery_use_configured_proxy(self, opener):
