@@ -5,7 +5,8 @@ from .models import Event, Grant, Order, Product, Receipt
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["sku", "title", "price", "days", "active"]
+    list_display = ["sku", "title", "category", "price", "days", "active"]
+    list_filter = ["category", "active"]
 
 
 @admin.register(Order)

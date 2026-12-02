@@ -20,8 +20,9 @@ the browser demo. It uses real PostgreSQL and server-side access checks;
 payment events are explicitly simulated. Each browser session gets its own
 workspace and seller dashboard. Downloads contain small fictional examples.
 
-The products are two permanent template packs (49/79 test Stars) and a library
-pass (149 test Stars). A pass lasts 30 days and is renewed **manually**. Another
+The catalog has six permanent packs (39–99 demo Stars) and a library pass
+(149 demo Stars), grouped into documents, projects, checklists and library.
+A pass lasts 30 days and is renewed **manually**. Another
 purchase extends the current end date; replaying the same payment does not.
 
 ## Telegram bot
@@ -68,7 +69,11 @@ implemented. This MVP has a fixed access period, not automatic recurring billing
 
 ## Telegram Mini App
 
-`/miniapp/` is a mobile storefront in the owner's dark exhibition-catalogue style.
+`/miniapp/` is a light mobile storefront with product previews, category filters
+and search. Categories are stored on products, can be edited in Django admin,
+and are returned by the shared catalog API with active-product counts.
+The seven fictional products include real downloadable examples; the original
+SKUs/prices and existing purchases are preserved when categories are migrated.
 It uses the same buyer workspace and orders as the chat bot. Signed Telegram
 `initData` is verified on every request using HMAC-SHA-256 and a one-hour age limit;
 user IDs from JavaScript or browser sessions are never trusted. Opening the page

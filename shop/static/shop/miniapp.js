@@ -5,7 +5,30 @@
   const base = document.querySelector('meta[name="app-base"]').content;
   const initData = tg?.initData || '';
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let state, selected, tab = 'store', busy = false, toastTimer;
+  let state, selected, tab = 'store', category = 'all', search = '', busy = false, toastTimer;
+  function cover(kind) {
+    const sheet = '<rect x="40" y="23" width="100" height="116" rx="8" fill="white"/><path d="M59 48h45M59 61h62" opacity=".55"/>';
+    const marks = {
+      documents:'<path d="M59 83h62M59 97h62M59 111h42" opacity=".45"/><rect x="96" y="113" width="47" height="24" rx="5" fill="currentColor" stroke="none"/><path d="M107 125h25" stroke="white"/>',
+      projects:'<rect x="56" y="78" width="68" height="44" rx="3" opacity=".4"/><path d="M56 92h68M56 107h68M78 78v44M101 78v44" opacity=".4"/>',
+      checklists:'<path d="m57 81 4 4 7-8m-11 20 4 4 7-8m-11 20 4 4 7-8M78 82h42M78 98h42M78 114h30"/>',
+      library:'<rect x="49" y="46" width="82" height="82" rx="6" fill="currentColor" opacity=".1" stroke="none"/><path d="M66 66h47M66 80h47M66 94h32"/><rect x="99" y="106" width="49" height="30" rx="7" fill="currentColor" stroke="none"/><path d="M111 121h24m-12-9v18" stroke="white"/>',
+    };
+    return '<svg viewBox="0 0 180 158" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+sheet+(marks[kind]||marks.documents)+'</svg>';
+  }
+  function renderCatalog() {
+    const active = document.activeElement?.dataset.category;
+    const categories = [{slug:'all',title:'Все'},...state.categories];
+    if (!categories.some(c=>c.slug===category)) category='all';
+    $('categories').innerHTML = categories.map(c=>`<button type="button" data-category="${esc(c.slug)}" aria-pressed="${c.slug===category}">${esc(c.title)}</button>`).join('');
+    const query = search.trim().toLocaleLowerCase('ru');
+    const products = state.products.filter(p=>(category==='all'||p.category===category)&&(!query||(p.title+' '+p.description).toLocaleLowerCase('ru').includes(query)));
+    const n=products.length, noun=n%10===1&&n%100!==11?'товар':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'товара':'товаров';
+    $('result-count').textContent=n+' '+noun;
+    $('products').innerHTML = products.length ? products.map(p=>`<article class="product"><div class="product-cover cover-${esc(p.category)}" aria-hidden="true"><span class="cover-label">${p.days?'30 дней':'ZIP'}</span>${cover(p.category)}</div><div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.description)}</p><div class="product-bottom"><span class="price">${p.price}<small>${state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary" data-buy="${esc(p.sku)}">Выбрать</button></div></div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
+    if (active) $('categories').querySelector(`[data-category="${active}"]`)?.focus({preventScroll:true});
+    setBusy(busy);
+  }
   function notice(message, error = false) {
     clearTimeout(toastTimer);
     $('notice').textContent = message;
@@ -32,9 +55,9 @@
   }
   function render() {
     $('demo-notice').hidden = !state.demo;
-    $('mode-label').textContent = state.demo ? 'ДЕМО-МАГАЗИН' : 'МАГАЗИН';
+    $('mode-label').textContent = state.demo ? 'Демо' : 'Магазин';
     $('purchase-count').textContent = state.stats.paid;
-    $('products').innerHTML = state.products.map(p => `<article class="product ${p.days?'featured':''}"><div class="product-top"><span class="file-mark">${p.days?'30 ДНЕЙ':'ZIP'}</span><span>${p.days?'Вся библиотека':'Без ограничения срока'}</span></div><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p><div class="product-bottom"><span class="price">${p.price}<small>${state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary" data-buy="${esc(p.sku)}">Выбрать</button></div></article>`).join('');
+    renderCatalog();
     const date = value => new Date(value).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
     $('orders').innerHTML = state.orders.length ? state.orders.map(o => `<article class="purchase"><div class="purchase-top"><span>№ ${esc(o.number)}</span><span class="order-status">${esc(o.status_label)}</span></div><h2>${esc(o.title)}</h2><p>${o.amount} ${state.demo?'демо-Stars':'Stars'}</p><p>${o.access?(o.access_until?'Доступ до '+date(o.access_until):'Доступ без ограничения срока'):o.status==='paid'?'Срок доступа закончился':'Материалы ещё не доступны'}</p>${o.access?`<button class="button primary" type="button" data-deliver="${o.id}">Получить ZIP в чат</button>`:o.status==='pending'?`<button class="button primary" type="button" data-checkout="${o.id}">Продолжить покупку</button>`:`<button class="button" type="button" data-buy="${esc(o.sku)}">${o.status==='paid'?'Продлить доступ':'Выбрать снова'}</button>`}</article>`).join('') : '<div class="empty"><h2>Пока нет покупок</h2><p>Выберите набор в магазине. После покупки материалы будут доступны здесь и в чат-боте.</p><button type="button" class="button primary" data-tab="store">Открыть магазин</button></div>';
     $('entry').hidden = true; $('app').hidden = false; setBusy(busy);
@@ -91,6 +114,8 @@
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.tab) return navigate(button.dataset.tab);
+    if (button.dataset.category) { category=button.dataset.category; renderCatalog(); return; }
+    if (button.hasAttribute('data-clear-filters')) { category='all';search='';$('catalog-search').value='';renderCatalog();return; }
     if (button.id==='close-checkout') return closeCheckout();
     if (busy) return;
     if (button.dataset.buy) {
@@ -105,14 +130,15 @@
     } else if (button.id==='refresh' || button.id==='retry') await load();
   });
   $('checkout').addEventListener('close',backButton);
+  $('catalog-search').addEventListener('input',event=>{search=event.target.value;if(state)renderCatalog();});
   tg?.BackButton?.onClick(()=>{if($('checkout').open)closeCheckout();else navigate('store');});
   async function load() {
     const result = await request('state');
     if (!result && !state) { $('entry-text').textContent = 'Не удалось подключиться. Попробуйте ещё раз или откройте магазин заново через бота.'; $('retry').hidden = false; }
   }
   tg?.ready(); tg?.expand();
-  tg?.setHeaderColor?.('#12110f'); tg?.setBackgroundColor?.('#12110f');
-  if (tg?.isVersionAtLeast?.('7.10')) tg.setBottomBarColor('#12110f');
+  tg?.setHeaderColor?.('#ffffff'); tg?.setBackgroundColor?.('#f5f7fb');
+  if (tg?.isVersionAtLeast?.('7.10')) tg.setBottomBarColor('#ffffff');
   if (!initData) {
     $('entry-text').textContent = 'Откройте Mini App кнопкой «Открыть магазин» в Telegram-боте. Здесь появятся ваши товары и покупки.';
     if ($('bot-link')) $('bot-link').hidden = false;

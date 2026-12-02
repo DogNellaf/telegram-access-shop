@@ -23,7 +23,14 @@ class Workspace(models.Model):
 
 
 class Product(models.Model):
+    class Category(models.TextChoices):
+        DOCUMENTS = "documents", "Документы"
+        PROJECTS = "projects", "Проекты"
+        CHECKLISTS = "checklists", "Чек-листы"
+        LIBRARY = "library", "Библиотека"
+
     sku = models.SlugField(primary_key=True)
+    category = models.CharField(max_length=20, choices=Category, default=Category.DOCUMENTS)
     title = models.CharField(max_length=100)
     description = models.TextField()
     price = models.PositiveIntegerField()

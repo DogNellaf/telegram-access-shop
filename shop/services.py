@@ -1,5 +1,6 @@
 import io
 import zipfile
+from collections import Counter
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
@@ -201,13 +202,22 @@ def snapshot(workspace):
             "events": [{"kind": e.kind, "text": e.text, "at": e.at.isoformat()} for e in order.events.order_by("id")],
         }
 
+    products = list(
+        Product.objects.filter(active=True)
+        .order_by("price")
+        .values("sku", "title", "description", "price", "days", "category")
+    )
+    counts = Counter(product["category"] for product in products)
     return {
         "now": workspace.now().isoformat(),
         "demo": workspace.is_demo,
         "generation": workspace.generation,
-        "products": list(
-            Product.objects.filter(active=True).order_by("price").values("sku", "title", "description", "price", "days")
-        ),
+        "products": products,
+        "categories": [
+            {"slug": slug, "title": title, "count": counts[slug]}
+            for slug, title in Product.Category.choices
+            if counts[slug]
+        ],
         "orders": [serialize(order) for order in orders],
         "stats": {
             "orders": len(orders),

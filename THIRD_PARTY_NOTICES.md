@@ -12,9 +12,9 @@ Product descriptions and downloadable example templates are fictional fixtures.
 
 # Fira fonts
 
-The Mini App uses Fira Sans (400/600) and Fira Sans Extra Condensed (600),
-vendored as WOFF2 subsets in `shop/static/shop/fonts/`. They follow the owner's
-exhibition-catalogue brand style. Both are distributed under SIL Open Font
+The Mini App uses Fira Sans (400/600). Fira Sans Extra Condensed (600) is also
+vendored for brand assets as WOFF2 subsets in `shop/static/shop/fonts/`.
+Both are distributed under SIL Open Font
 License 1.1; the full licenses are retained beside the font files.
 Upstream: https://github.com/google/fonts/tree/main/ofl/firasans and
 https://github.com/google/fonts/tree/main/ofl/firasansextracondensed.
