@@ -202,7 +202,7 @@ class ApiTests(TestCase):
         workspace_id = self.client.session["workspace"]
         response = self.client.get("/?guided=1&embedded=1")
         self.assertTemplateUsed(response, "shop/guided.html")
-        self.assertContains(response, "Открыть доступ к курсу")
+        self.assertContains(response, "Подтвердить покупку")
         self.assertEqual(self.client.session["workspace"], workspace_id)
         with override_settings(DEMO_MODE=False):
             self.assertEqual(self.client.get("/?guided=1").status_code, 404)
