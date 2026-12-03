@@ -46,8 +46,9 @@
     if (!item) {error('Сейчас в магазине нет товаров. Попробуйте позже.');return;}
     selected = item.sku;
     $('choose-title').textContent = item.title;
-    $('description').textContent = item.description;
-    $('price').textContent = item.price+' демо-Stars';
+    $('description').textContent = item.description.split(' ZIP:')[0];
+    $('price').textContent = 'Бесплатно в демо';
+    $('example-price').textContent = 'Пример цены: '+item.price+' Stars — это валюта Telegram.';
     $('access').textContent = item.days?'Доступ на '+item.days+' дней':'Файлы останутся у вас';
     $('product').innerHTML = state.products.map(p=>'<option value="'+esc(p.sku)+'">'+esc(p.title)+'</option>').join('');
     $('product').value = selected;
@@ -55,7 +56,7 @@
   }
   function checkout(focus) {
     $('order-title').textContent = order.title;
-    $('order-price').textContent = order.amount+' демо-Stars';
+    $('order-price').textContent = 'Без списания денег';
     show('checkout',focus);
   }
   function done(focus) {
