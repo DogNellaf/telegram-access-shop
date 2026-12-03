@@ -7,3 +7,31 @@
 /* One global demo label; product and actions carry the page. */
 .mini-shell{padding-bottom:24px}.mode-label{font-size:14px;font-weight:400;background:transparent;color:var(--secondary);padding:0;white-space:nowrap}.mini-header{flex-wrap:nowrap;gap:8px}.course-product .product-category{display:none}.course-product .product-bottom{padding:0;background:transparent;border:0;margin-top:22px;border-radius:0}.course-product .product-description{margin-top:14px}.course-card-program{padding-top:0;border-top:0;margin-top:24px}.course-card-program details{margin:0;border-top:1px solid var(--line)}.course-card-program details:last-child{border-bottom:1px solid var(--line)}.course-card-program summary{padding:16px 0;color:var(--text);font-size:16px}.course-card-program summary small{font-size:14px;color:var(--secondary);margin-left:12px}.course-card-program ul{padding-bottom:14px}.course-card-program li{font-size:14px}.course-card-program li:last-child{border-bottom:0}.course-card-program video{margin:0 0 16px}.course-product h2{margin-top:0}.mini-nav{margin-top:0}.course-product .button{margin-top:16px}.checkout-price{margin-top:20px;padding-top:0;border-top:0}#checkout-notice:empty{display:none}
 @media(max-width:600px){.wordmark{font-size:19px}.mode-label{font-size:12px}.brand-symbol{width:32px;height:32px;font-size:22px}.mini-header{min-height:66px}.course-product .product-body{padding:22px 18px}.course-product .product-bottom{padding:0}.course-card-program{margin-top:24px;padding-top:0}}
+/* One catalog grid for the courses, with full-width cards on phones. */
+.course-product { grid-column: auto; display: flex; }
+.course-product .product-cover { aspect-ratio: 1.65; min-height: 0; height: auto; }
+.course-product .product-body { padding: 18px; }
+.course-product h2 { font-size: 22px; }
+.course-product .product-bottom { margin-top: auto; padding-top: 16px; }
+.course-card-program { margin-top: 16px; }
+.course-card-program summary { font-size: 14px; padding: 12px 0; }
+@media (max-width: 639px) {
+    .course-product {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: minmax(76px, 31%) minmax(0, 1fr);
+    }
+    .course-product .product-cover {
+        align-self: start;
+        margin: 14px 0 0 14px;
+        aspect-ratio: 1;
+        border-radius: 6px;
+    }
+    .course-product .product-body { padding: 14px; }
+    .course-product h2 { font-size: 19px; }
+    .course-product .product-description { font-size: 14px; line-height: 1.4; margin-top: 8px; }
+    .course-product .price { font-size: 22px; }
+    .course-product .button { margin-top: 9px; min-height: 44px; padding: 8px; }
+    .course-card-program { margin-top: 12px; }
+    .course-card-program summary { padding: 9px 0; }
+}

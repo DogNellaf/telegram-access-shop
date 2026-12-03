@@ -1,3 +1,27 @@
 /* Keep product content primary; contextual information is revealed on demand. */
+.other-courses {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+.other-courses h2 { margin-bottom: 16px; }
+.course-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.course-tile { display: grid; grid-template-columns: minmax(100px, 36%) minmax(0, 1fr); }
+.course-tile img { width: 100%; height: 100%; object-fit: cover; }
+.course-tile-body { display: flex; flex-direction: column; padding: 18px; }
+.course-tile h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.2; }
+.course-tile p { color: var(--muted); font-size: 14px; }
+.course-tile-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: auto; padding-top: 14px; }
+.course-tile-action span { font-weight: 600; }
+.course-tile .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.library-layout:has(.lesson-sidebar[hidden]) { grid-template-columns: minmax(0, 760px); }
+@media (max-width: 760px) {
+    .course-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 380px) {
+    .course-tile { grid-template-columns: 90px minmax(0, 1fr); }
+    .course-tile-body { padding: 12px; }
+    .course-tile h3 { font-size: 17px; }
+}
 .guide{padding-bottom:30px}.shop-header{min-height:78px;margin-bottom:30px}.demo-badge{font:400 14px/1.3 "Fira Sans",system-ui,sans-serif;color:#52645d;white-space:nowrap}.course-cover{aspect-ratio:4/3}.product-info>.eyebrow{background:none;color:var(--muted);padding:0}.product-info h1{margin-top:12px}.purchase-box{padding:0;margin:24px 0 0}.free-price{font-size:30px;margin:0 0 20px}.free-price span{font-size:18px;margin-left:6px}.purchase-box .primary{max-width:100%}.preview{margin-top:14px}.preview summary{padding:8px 0;min-height:42px;font-size:16px;font-weight:400;gap:10px}.preview .play-icon{background:transparent;width:20px;height:20px;border-radius:0;font-size:12px}.curriculum-section{margin:28px 0 0;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.curriculum-section>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;font-size:16px;padding:18px 0;list-style:none}.curriculum-section>summary::-webkit-details-marker{display:none}.curriculum-section>summary>span{font-size:14px;color:var(--muted)}.curriculum-section>summary:after{content:'+';color:var(--muted);font-size:20px}.curriculum-section[open]>summary:after{content:'−'}.curriculum-section>summary>span{margin-left:auto}.curriculum{grid-template-columns:1fr;gap:0;padding:0 0 12px}.curriculum li{border:0;border-radius:0;background:transparent;padding:12px 0}.curriculum li:before{display:none}.curriculum b{font-size:16px;margin-bottom:5px}.page-heading{padding:0 0 28px}.page-heading h1{margin:0}.order-product{margin-top:0}.total-row{margin-top:0;padding-top:0;margin-bottom:22px}.checkout-summary .secondary{margin-bottom:0}.access-heading{margin-top:0}.access-heading h1{margin-top:0}.access-cover{margin-bottom:20px}.lesson-sidebar h2{margin-top:0}.player-title h2{margin-top:0}.seller-card[open]{padding-bottom:22px}
 @media(max-width:600px){.guide{padding-bottom:24px}.shop-header{min-height:66px;margin-bottom:20px;gap:8px;flex-wrap:nowrap}.shop-brand{font-size:19px;gap:8px}.brand-mark{width:32px;height:32px;font-size:22px}.demo-badge{font-size:12px}.course-cover{aspect-ratio:1.75}.product-info{margin-top:22px}.product-info h1{margin-top:0;font-size:30px}.product-info>.eyebrow{display:none}.purchase-box{padding:0;margin-top:22px}.free-price{font-size:28px;margin-bottom:16px}.preview{margin-top:14px}.preview summary{padding:8px 0}.curriculum-section{margin-top:24px;padding-top:0}.curriculum li{padding:12px 0;min-height:0}.course-overview{row-gap:0}.page-heading{padding:0 0 22px}.page-heading h1{font-size:28px}.access-heading{margin-top:0}.access-check{margin-top:0}.access-cover{margin-bottom:18px}}

@@ -9,6 +9,7 @@ from urllib.request import ProxyHandler, Request, build_opener, urlopen
 from django.conf import settings
 
 from . import services
+from .courses import COURSES
 from .models import Product, Workspace
 
 USER_AGENT = "telegram-access-shop (+https://github.com/DogNellaf/telegram-access-shop)"
@@ -97,8 +98,7 @@ def catalog_message(client, chat_id):
     client.call(
         "sendMessage",
         chat_id=chat_id,
-        text=notice
-        + "Попробуйте мини-курс «Фото товара на телефон»: посмотрите программу, подтвердите демо-покупку и откройте видеоурок в магазине. /terms — условия, /paysupport — помощь.",
+        text=notice + "Выберите мини-курс и откройте уроки в магазине. /terms — условия, /paysupport — помощь.",
         reply_markup={"inline_keyboard": keyboard},
     )
 
@@ -108,7 +108,7 @@ def send_access(client, workspace, order):
     until = grant.ends_at.strftime("%d.%m.%Y %H:%M UTC") if grant.ends_at else "без ограничения срока"
     notice = "Демо-покупка завершена. Stars не списывались." if workspace.is_demo else "Оплата подтверждена."
     access_button = {"text": "Скачать материалы", "callback_data": "download:" + str(order.id)}
-    if order.product_id == "photo-course" and webapp_url():
+    if order.product_id in COURSES and webapp_url():
         access_button = {
             "text": "Смотреть уроки",
             "web_app": {"url": webapp_url() + ("&" if "?" in webapp_url() else "?") + "order=" + str(order.id)},

@@ -28,7 +28,9 @@ the browser demo. It uses real PostgreSQL and server-side access checks;
 payment events are explicitly simulated. Each browser session gets its own
 workspace and seller dashboard. Downloads contain small fictional examples.
 
-The public catalog contains the sample video course. Earlier technical fixtures
+The public catalog contains three mini-courses on product photos, product videos,
+and product listings. Each comes with a cover, a free excerpt and its own lesson
+access. Earlier technical fixtures
 are retired automatically only when they still match the original demo values;
 merchant edits and old purchase downloads are preserved. For compatibility tests,
 `python manage.py seed_catalog --include-legacy` enables the earlier fixtures.

@@ -1,7 +1,7 @@
 {% load static %}<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token }}"><meta name="app-base" content="{{ base }}">
-<title>Фото товара на телефон — магазин курсов DogNellaf</title>
+<title>Магазин мини-курсов DogNellaf</title>
 <link rel="stylesheet" href="{% static 'shop/vendor/shop-item.css' %}"><link rel="stylesheet" href="{% static 'shop/miniapp-fonts.css' %}">
 <link rel="stylesheet" href="{% static 'shop/guided.css' %}"><link rel="stylesheet" href="{% static 'shop/quiet-storefront.css' %}"><script defer src="{% static 'shop/guided.js' %}"></script></head>
 <body><main class="guide container-fluid">
@@ -10,15 +10,19 @@
 <div id="feedback" role="status" aria-live="polite">Загружаем курс…</div><button type="button" class="secondary btn" id="retry" hidden>Попробовать ещё раз</button>
 <section id="choose" aria-labelledby="choose-title" hidden>
 <div class="course-overview row gx-lg-5 align-items-start"><div class="col-lg-7 product-gallery"><div class="gallery-frame"><img id="course-cover" class="course-cover card-img-top" alt="Съёмка товара на телефон у окна"></div>
-<details class="preview"><summary><span class="play-icon" aria-hidden="true">▶</span><span>Смотреть фрагмент</span></summary><video id="preview" controls playsinline preload="none" aria-label="Бесплатный фрагмент видеоурока"></video></details></div>
-<div class="col-lg-5 product-info"><p class="eyebrow">Мини-курс</p><h1 id="choose-title" class="display-5 fw-bolder">Фото товара на телефон</h1><p id="description" class="product-description"></p>
+<details class="preview" id="course-preview"><summary><span class="play-icon" aria-hidden="true">▶</span><span>Смотреть фрагмент</span></summary><video id="preview" controls playsinline preload="none" aria-label="Бесплатный фрагмент видеоурока"></video></details></div>
+<div class="col-lg-5 product-info"><p class="eyebrow">Мини-курс</p><h1 id="choose-title" tabindex="-1" class="display-5 fw-bolder">Фото товара на телефон</h1><p id="description" class="product-description"></p>
 <div class="purchase-box"><p class="free-price" id="course-price"></p><button type="button" class="primary btn" id="buy">Купить курс</button></div>
-<details class="curriculum-section"><summary>Программа курса <span>3 урока</span></summary><ol class="curriculum" id="curriculum"></ol></details></div></div></section>
+<details class="curriculum-section" id="curriculum-section"><summary>Программа курса <span id="curriculum-count"></span></summary><ol class="curriculum" id="curriculum"></ol></details></div></div></section>
 <section id="checkout" aria-labelledby="checkout-title" hidden><div class="page-heading"><h1 id="checkout-title" tabindex="-1">Ваш заказ</h1></div>
-<div class="checkout-layout row g-4"><div class="col-lg-7"><div class="card order-card"><div class="card-body"><div class="order-product"><img src="{% static 'shop/course-cover.webp' %}" alt=""><div><b id="order-title"></b><span>3 видеоурока</span></div></div></div></div></div>
+<div class="checkout-layout row g-4"><div class="col-lg-7"><div class="card order-card"><div class="card-body"><div class="order-product"><img id="order-cover" alt=""><div><b id="order-title"></b><span id="order-lessons"></span></div></div></div></div></div>
 <div class="col-lg-5"><div class="card checkout-summary"><div class="card-body"><div class="total-row"><span>Итого</span><b id="checkout-total"></b></div><button type="button" class="primary btn" id="confirm">Подтвердить покупку</button><button type="button" class="secondary btn" id="cancel">Вернуться к курсу</button></div></div></div></div></section>
 <section id="done" aria-labelledby="done-title" hidden><div class="access-heading"><span class="access-check" aria-hidden="true">✓</span><div><h1 id="done-title" tabindex="-1">Доступ к курсу открыт</h1><p id="delivery-title"></p></div></div>
-<div class="library-layout"><div class="lesson-stage card"><div id="access-cover" class="access-cover"><img src="{% static 'shop/course-cover.webp' %}" alt="Съёмка товара на телефон"></div><button type="button" class="primary btn" id="watch">Смотреть первый урок</button><div id="player-panel" hidden><div class="player-title"><h2 id="lesson-title" tabindex="-1"></h2></div><video id="player" controls playsinline preload="metadata" aria-label="Видеоурок курса"></video><p class="hint">Без звука. Пояснения — в кадре и субтитрах.</p></div></div>
-<aside class="lesson-sidebar card" aria-label="Программа купленного курса"><h2>Программа</h2><div id="lesson-buttons" class="lesson-buttons"></div></aside></div>
+<div class="library-layout"><div class="lesson-stage card"><div id="access-cover" class="access-cover"><img id="access-image" alt=""></div><button type="button" class="primary btn" id="watch">Смотреть первый урок</button><div id="player-panel" hidden><div class="player-title"><h2 id="lesson-title" tabindex="-1"></h2></div><video id="player" controls playsinline preload="metadata" aria-label="Видеоурок курса"></video><p class="hint">Без звука. Пояснения — в кадре и субтитрах.</p></div></div>
+<aside class="lesson-sidebar card" id="lesson-sidebar" aria-label="Программа купленного курса"><h2>Программа</h2><div id="lesson-buttons" class="lesson-buttons"></div></aside></div>
 <details id="seller" class="seller-card"><summary>Что увидел продавец</summary><dl id="seller-order"></dl></details></section>
+<section class="other-courses" id="other-courses" aria-labelledby="other-courses-title" hidden>
+<h2 id="other-courses-title">Другие курсы</h2>
+<div class="course-cards" id="course-cards"></div>
+</section>
 </main></body></html>

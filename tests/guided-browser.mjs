@@ -71,5 +71,29 @@ try {
   await page.unroute('**/api/state');await page.locator('#retry').click();
   await page.locator('#done').waitFor({state:'visible'});
  });
+ await check('both additional courses have distinct checkout, playback and retained access',async()=>{
+  for(const [sku,title,lesson,price] of [
+   ['video-course','Видео товара на телефон','Ролик из трёх кадров',79],
+   ['listing-course','Карточка товара с нуля','Карточка, которая отвечает на вопросы',69],
+  ]){
+   await page.locator(`[data-course="${sku}"]`).click();
+   assert.equal(await page.locator('#choose-title').innerText(),title);
+   await page.locator('#buy').click();await page.locator('#checkout').waitFor({state:'visible'});
+   assert.equal(await page.locator('#order-title').innerText(),title);
+   assert.equal(await page.locator('#checkout-total').innerText(),price+' Stars');
+   const pending=(await state()).orders.find(order=>order.sku===sku);
+   assert.equal((await page.request.get(base+'api/orders/'+pending.id+'/lessons/1')).status(),403);
+   await page.reload({waitUntil:'networkidle'});
+   await page.locator('#confirm').click();
+   await page.getByRole('button',{name:'Смотреть урок',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('#player').currentTime>.1);
+   assert.equal(await page.locator('#lesson-title').innerText(),lesson);
+   assert.equal((await page.request.get(base+'api/orders/'+pending.id+'/lessons/2')).status(),404);
+  }
+  assert.equal((await state()).stats.grants,3);
+  await page.locator('[data-course="photo-course"]').click();
+  await page.locator('#watch').waitFor({state:'visible'});
+  assert.equal(await page.locator('#delivery-title').innerText(),'Фото товара на телефон');
+ });
  assert.deepEqual(errors,[]);console.log(checks.length+' guided buyer checks passed');
 } finally {await browser.close()}

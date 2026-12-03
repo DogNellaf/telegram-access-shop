@@ -34,7 +34,7 @@ try{
  const context=await contextFor(identity(9000000000000+Date.now()%100000000));
  const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
  await page.goto(base+'miniapp/',{waitUntil:'networkidle'});
- const ready=()=>page.waitForFunction(()=>document.querySelectorAll('#products [data-buy]').length===8&&!document.querySelector('#products [data-buy]').disabled);
+ const ready=()=>page.waitForFunction(()=>document.querySelectorAll('#products [data-buy]').length===10&&!document.querySelector('#products [data-buy]').disabled);
  const shot=async label=>{if(output)await page.screenshot({path:`${output}/miniapp-${label}.png`,fullPage:true})};
  const axe=async()=>{const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();assert.deepEqual(result.violations.map(v=>v.id),[])};
  await check('signed Telegram identity loads branded mobile catalog',async()=>{
@@ -91,7 +91,7 @@ try{
  await check('second Telegram user has isolated purchases',async()=>{
   const second=await contextFor(identity(9000000000001+Date.now()%100000000));
   const other=await second.newPage();await other.goto(base+'miniapp/');
-  await other.waitForFunction(()=>document.querySelectorAll('#products [data-buy]').length===8);
+  await other.waitForFunction(()=>document.querySelectorAll('#products [data-buy]').length===10);
   await other.locator('.mini-nav [data-tab="purchases"]').click();
   assert.equal(await other.locator('[data-deliver]').count(),0);
   assert.match(await other.locator('#orders').innerText(),/Пока нет покупок/i);
@@ -115,10 +115,12 @@ try{
  await check('course purchase unlocks authenticated video inside Telegram Mini App',async()=>{
   await page.locator('.mini-nav [data-tab="store"]').click();
   await page.locator('[data-category="courses"]').click();
-  await page.locator('[data-buy="photo-course"]').click();await page.locator('#confirm').click();
+  assert.equal(await page.locator('.course-product').count(),3);
+  await page.locator('[data-buy="video-course"]').click();await page.locator('#confirm').click();
   await page.locator('[data-watch]').click();await page.locator('#course-viewer').waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('#course-player').currentTime>.1&&document.querySelector('#course-player').duration>31);
   assert.equal(await page.locator('#course-player track[kind="captions"]').count(),1);
+  assert.match(await page.locator('#course-feedback').innerText(),/Ролик из трёх кадров/);
   await axe();await shot('course-lesson-mobile');await page.locator('#close-course').click();
   const id=await page.locator('[data-watch]').getAttribute('data-watch');
   await page.goto(base+'miniapp/?order='+id,{waitUntil:'networkidle'});

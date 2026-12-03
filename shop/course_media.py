@@ -3,14 +3,15 @@ import re
 from django.http import HttpResponse
 
 from . import services
-from .courses import LESSONS
+from .courses import COURSES
 
 
 def lesson_response(request, workspace, order_id, lesson_index, captions=False):
     order = services.paid_order(workspace, order_id)
-    if order.product_id != "photo-course" or not 1 <= lesson_index <= len(LESSONS):
+    course = COURSES.get(order.product_id)
+    if not course or not 1 <= lesson_index <= len(course["lessons"]):
         raise services.ShopError("Урок не найден.", 404)
-    path = LESSONS[lesson_index - 1]["file"]
+    path = course["lessons"][lesson_index - 1]["file"]
     if captions:
         return HttpResponse(path.with_suffix(".vtt").read_bytes(), content_type="text/vtt; charset=utf-8")
     content = path.read_bytes()

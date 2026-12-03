@@ -65,7 +65,24 @@ EXAMPLE_CATALOG = [
     },
 ]
 
-CATALOG = EXAMPLE_CATALOG[:1]
+CATALOG = EXAMPLE_CATALOG[:1] + [
+    {
+        "sku": "video-course",
+        "category": "courses",
+        "title": "Видео товара на телефон",
+        "description": "Один короткий урок: снимите общий план, крупную деталь и товар в действии.",
+        "price": 79,
+        "days": 0,
+    },
+    {
+        "sku": "listing-course",
+        "category": "courses",
+        "title": "Карточка товара с нуля",
+        "description": "Один короткий урок: напишите понятное название, подберите фото и укажите размеры и комплектацию.",
+        "price": 69,
+        "days": 0,
+    },
+]
 LEGACY_CATALOG = EXAMPLE_CATALOG[1:]
 
 # Retained for downloads belonging to earlier purchases and compatibility tests.

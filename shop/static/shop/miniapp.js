@@ -21,19 +21,20 @@
     const active = document.activeElement?.dataset.category;
     const categories = [{slug:'all',title:'Все'},...state.categories];
     $('categories').hidden = state.categories.length < 2;
-    document.querySelector('.search-field').hidden = state.products.length < 2;
+    const showSearch = state.products.length > 3 || state.categories.length > 1;
+    document.querySelector('.search-field').hidden = !showSearch;
     if (!categories.some(c=>c.slug===category)) category='all';
     $('categories').innerHTML = categories.map(c=>`<button type="button" data-category="${esc(c.slug)}" aria-pressed="${c.slug===category}">${esc(c.title)}</button>`).join('');
     const query = search.trim().toLocaleLowerCase('ru');
     const products = [...state.products].sort((a,b)=>Number(!!b.course)-Number(!!a.course)).filter(p=>(category==='all'||p.category===category)&&(!query||(p.title+' '+p.description).toLocaleLowerCase('ru').includes(query)));
     const n=products.length, noun=n%10===1&&n%100!==11?'товар':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'товара':'товаров';
     $('result-count').textContent=n+' '+noun;
-    $('result-count').hidden=state.products.length<2;
+    $('result-count').hidden = !showSearch;
     $('products').innerHTML = products.length ? products.map(p=>`<article class="product card ${p.course?'course-product':''}">
       <div class="product-cover cover-${esc(p.category)}" aria-hidden="true">${p.course?`<img src="${esc(p.course.cover)}" alt="">`:`<span class="cover-label">${p.days?'30 дней':'ZIP'}</span>${cover(p.category)}`}</div>
-      <div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.course?'Простые приёмы света, фона и кадра для съёмки товара без фотостудии.':p.description)}</p>
+      <div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.course?.summary || p.description)}</p>
       <div class="product-bottom"><span class="price">${p.price}<small>Stars</small></span><button type="button" class="button primary btn" data-buy="${esc(p.sku)}">${p.course?'Купить курс':'Выбрать'}</button></div>
-      ${p.course?`<div class="course-card-program"><details><summary>Программа курса <small>3 урока</small></summary><ul>${p.course.lessons.map(l=>`<li><span>${esc(l.title)}</span><small>${l.seconds} сек.</small></li>`).join('')}</ul></details><details><summary>Смотреть фрагмент</summary><video controls playsinline preload="none" poster="${esc(p.course.cover)}" src="${esc(p.course.preview)}" aria-label="Бесплатный фрагмент урока"><track kind="captions" srclang="ru" label="Русский" src="${esc(p.course.preview_captions)}"></video></details></div>`:''}</div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
+      ${p.course?`<div class="course-card-program"><details><summary>Программа курса</summary><ul>${p.course.lessons.map(l=>`<li><span>${esc(l.title)}</span><small>${l.seconds} сек.</small></li>`).join('')}</ul></details><details><summary>Смотреть фрагмент</summary><video controls playsinline preload="none" poster="${esc(p.course.cover)}" src="${esc(p.course.preview)}" aria-label="Бесплатный фрагмент урока"><track kind="captions" srclang="ru" label="Русский" src="${esc(p.course.preview_captions)}"></video></details></div>`:''}</div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
     if (active) $('categories').querySelector(`[data-category="${active}"]`)?.focus({preventScroll:true});
     setBusy(busy);
   }

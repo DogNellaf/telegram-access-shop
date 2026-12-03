@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from .catalog import FILES
-from .courses import LESSONS, describe
+from .courses import COURSES, describe
 from .models import Event, Grant, Order, Product, Receipt, Workspace
 
 
@@ -171,10 +171,10 @@ def paid_order(workspace, order_id):
 
 def content(workspace, order_id):
     order = paid_order(workspace, order_id)
-    if order.product_id == "photo-course":
+    if course := COURSES.get(order.product_id):
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
-            for lesson in LESSONS:
+            for lesson in course["lessons"]:
                 archive.write(lesson["file"], lesson["file"].name)
         return order, data.getvalue()
     files = (

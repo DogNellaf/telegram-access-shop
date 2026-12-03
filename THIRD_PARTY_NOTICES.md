@@ -21,8 +21,9 @@ https://github.com/google/fonts/tree/main/ofl/firasansextracondensed.
 
 # Demonstration course
 
-The product-photo cover was created with built-in ImageGen for this project.
-It depicts a fictional teaching setup, not an actual instructor or customer.
+The three course covers were created with built-in ImageGen for this project.
+They depict fictional teaching setups: a cup by a window, a blue perfume bottle
+filmed with a phone, and a canvas pencil case beside its listing on a tablet.
 Lesson layouts, diagrams, captions and text were authored for the demo. The
 short MP4 clips were encoded with FFmpeg during asset preparation; no FFmpeg
 binary is shipped with the application.
