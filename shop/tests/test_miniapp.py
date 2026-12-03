@@ -34,7 +34,7 @@ def signed(user_id=101, issued=None, user=None, extra=None):
 @override_settings(TELEGRAM_TOKEN=TOKEN, TELEGRAM_DEMO_MODE=True)
 class MiniAppTests(TestCase):
     def setUp(self):
-        call_command("seed_catalog", stdout=io.StringIO())
+        call_command("seed_catalog", include_legacy=True, stdout=io.StringIO())
         self.client = Client(enforce_csrf_checks=True)
 
     def request(self, path="state", data=None, auth=None):

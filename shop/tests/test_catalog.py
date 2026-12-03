@@ -14,15 +14,16 @@ from shop.models import Product, Workspace
 
 class CatalogTests(TestCase):
     def setUp(self):
-        call_command("seed_catalog", stdout=io.StringIO())
+        call_command("seed_catalog", include_legacy=True, stdout=io.StringIO())
         self.workspace = Workspace.objects.create()
 
     def test_categories_match_available_products(self):
         state = services.snapshot(self.workspace)
-        self.assertEqual(len(state["products"]), 7)
+        self.assertEqual(len(state["products"]), 8)
         self.assertEqual(
             {c["slug"]: c["count"] for c in state["categories"]},
             {
+                "courses": 1,
                 "documents": 2,
                 "projects": 2,
                 "checklists": 2,
@@ -31,7 +32,7 @@ class CatalogTests(TestCase):
         )
         Product.objects.filter(category="checklists").update(active=False)
         state = services.snapshot(self.workspace)
-        self.assertEqual(len(state["products"]), 5)
+        self.assertEqual(len(state["products"]), 6)
         self.assertNotIn("checklists", [c["slug"] for c in state["categories"]])
 
     def test_new_products_deliver_actual_advertised_files(self):

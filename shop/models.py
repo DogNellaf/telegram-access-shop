@@ -24,6 +24,7 @@ class Workspace(models.Model):
 
 class Product(models.Model):
     class Category(models.TextChoices):
+        COURSES = "courses", "Видеокурсы"
         DOCUMENTS = "documents", "Документы"
         PROJECTS = "projects", "Проекты"
         CHECKLISTS = "checklists", "Чек-листы"

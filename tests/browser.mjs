@@ -14,8 +14,8 @@ try{
  }
  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base,{waitUntil:'networkidle'});
- const ready=()=>page.waitForFunction(()=>document.querySelectorAll('#products [data-buy]').length===7&&!document.querySelector('#products [data-buy]').disabled);
+ await page.goto(base+'?advanced=1',{waitUntil:'networkidle'});
+ const ready=()=>page.waitForFunction(()=>document.querySelectorAll('#products [data-buy]').length===8&&!document.querySelector('#products [data-buy]').disabled);
  await ready();
  const check=async(name,fn)=>{await fn();checks.push(name);console.log('PASS',name)};
  const nav=tab=>page.locator(`[data-tab="${tab}"]`).click();
@@ -25,7 +25,7 @@ try{
  const snapshot=()=>page.evaluate(async base=>(await (await fetch(base+'api/state')).json()).state,base);
  const shot=async label=>{if(output)await page.screenshot({path:`${output}/${label}.png`})};
  await check('catalog and honest payment simulation',async()=>{
-  assert.equal(await page.locator('.product-card').count(),7);
+  assert.equal(await page.locator('.product-card').count(),8);
   assert.match(await page.locator('.demo-banner').innerText(),/Тестовая оплата Stars/);
   assert.equal((await snapshot()).stats.orders,0);await shot('desktop-store');
  });
@@ -105,7 +105,7 @@ try{
   assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],'checkout');
  });
  await check('embedded layout exposes the first purchase on the initial screen',async()=>{
-  await page.goto(base+'?embedded=1',{waitUntil:'networkidle'});await ready();
+  await page.goto(base+'?embedded=1&advanced=1',{waitUntil:'networkidle'});await ready();
   for(const [width,height]of[[1180,626],[368,620],[298,620]]){
    await page.setViewportSize({width,height});
    const geometry=await page.locator('#products [data-buy]').first().evaluate(button=>({button:button.getBoundingClientRect().bottom,main:document.querySelector('#main-content').getBoundingClientRect().bottom}));

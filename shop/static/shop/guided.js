@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const base = document.querySelector('meta[name="app-base"]').content;
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
-  let state, selected = 'brief', order, busy = false, epoch = 0;
+  let state, selected = 'photo-course', order, busy = false, epoch = 0;
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function resize() {
     if (parent !== window) parent.postMessage({type:'access-shop:height',height:document.querySelector('main').getBoundingClientRect().height},location.origin);
@@ -42,36 +42,53 @@
     } finally {if (mine === epoch) {setBusy(false);resize();}}
   }
   function product() {
-    const item = state.products.find(p=>p.sku===selected)||state.products[0];
-    if (!item) {error('Сейчас в магазине нет товаров. Попробуйте позже.');return;}
+    const item = state.products.find(p=>p.sku==='photo-course');
+    if (!item?.course) {error('Курс сейчас недоступен. Попробуйте позже.');return;}
     selected = item.sku;
     $('choose-title').textContent = item.title;
-    $('description').textContent = item.description.split(' ZIP:')[0];
-    $('price').textContent = 'Бесплатно в демо';
-    $('example-price').textContent = 'Пример цены: '+item.price+' Stars — это валюта Telegram.';
-    $('access').textContent = item.days?'Доступ на '+item.days+' дней':'Файлы останутся у вас';
-    $('product').innerHTML = state.products.map(p=>'<option value="'+esc(p.sku)+'">'+esc(p.title)+'</option>').join('');
-    $('product').value = selected;
+    $('description').textContent = 'Простые приёмы света, фона и кадра для съёмки товара без фотостудии.';
+    $('course-cover').src = item.course.cover;
+    $('preview').replaceChildren();
+    $('preview').src = item.course.preview;
+    const track=document.createElement('track');track.kind='captions';track.srclang='ru';track.label='Русский';track.src=item.course.preview_captions;$('preview').appendChild(track);
+    $('preview').poster = item.course.cover;
+    $('curriculum').innerHTML = item.course.lessons.map(lesson=>'<li><b>'+esc(lesson.title)+'</b><span>'+esc(lesson.summary)+' · '+lesson.seconds+' сек.</span></li>').join('');
     show('choose');
   }
   function checkout(focus) {
+    $('preview').pause();
     $('order-title').textContent = order.title;
-    $('order-price').textContent = 'Без списания денег';
     show('checkout',focus);
+  }
+  function stopVideo() {
+    $('player').pause();$('player').removeAttribute('src');$('player').replaceChildren();$('player').load();
+    $('player-panel').hidden = true;
   }
   function done(focus) {
     $('delivery-title').textContent = order.title;
-    $('download').href = base+'api/orders/'+order.id+'/download';
-    $('seller-order').innerHTML = [['Заказ',order.number],['Товар',order.title],['Статус','Оплачен'],['Сумма',order.amount+' демо-Stars']].map(([key,value])=>'<dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd>').join('');
-    show('done',focus);
+    $('seller-order').innerHTML = [['Заказ',order.number],['Курс',order.title],['Статус','Доступ открыт'],['Сумма',order.amount+' демо-Stars']].map(([key,value])=>'<dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd>').join('');
+    $('lesson-buttons').innerHTML = order.course.lessons.map((lesson,index)=>'<button type="button" class="lesson-button" data-lesson="'+(index+1)+'">'+(index+1)+'. '+esc(lesson.title)+'</button>').join('');
+    $('watch').hidden = false;stopVideo();show('done',focus);
+  }
+  function watch(index) {
+    if (!order?.access) return;
+    const item = order.course.lessons[index-1];if (!item) return;
+    $('feedback').textContent='';$('feedback').classList.remove('error');
+    $('lesson-title').textContent = item.title;
+    $('player').pause();$('player').replaceChildren();
+    $('player').src = base+'api/orders/'+order.id+'/lessons/'+index;
+    const captions=document.createElement('track');captions.kind='captions';captions.srclang='ru';captions.label='Русский';captions.src=base+'api/orders/'+order.id+'/lessons/'+index+'/captions';$('player').appendChild(captions);
+    $('player-panel').hidden = false;$('watch').hidden = true;
+    $('player').play().catch(()=>{});
+    document.querySelectorAll('[data-lesson]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.lesson)===index)));
+    resize();
   }
   async function load() {
     const result = await request('state');
     if (!result) return;
     $('retry').hidden = true;
-    product();
-    order = state.orders.find(o=>o.status==='pending'||o.access);
-    if (order?.status==='pending') checkout(false); else if (order?.access) done(false);
+    order = state.orders.find(o=>o.sku==='photo-course'&&(o.status==='pending'||o.access));
+    if (order?.status==='pending') checkout(false); else if (order?.access) done(false); else product();
   }
   $('buy').addEventListener('click',async()=>{
     if (busy) return;
@@ -87,15 +104,16 @@
   $('cancel').addEventListener('click',async()=>{
     if (busy||!order) return;
     const result = await request('orders/'+order.id+'/action',{action:'cancelled'});
-    if (result) {order=null;product();$('feedback').textContent='Покупка отменена. Можно выбрать товар ещё раз.';}
+    if (result) {order=null;product();$('feedback').textContent='Покупка отменена. Доступ к урокам не открывался.';}
   });
-  $('product').addEventListener('change',()=>{selected=$('product').value;product();});
+  $('player').addEventListener('error',()=>{if(!$('player-panel').hidden&&$('player').currentSrc)error('Урок не загрузился. Нажмите на его название ниже, чтобы повторить.');});
+  $('watch').addEventListener('click',()=>watch(1));
+  $('lesson-buttons').addEventListener('click',event=>{const button=event.target.closest('[data-lesson]');if(button)watch(Number(button.dataset.lesson));});
   $('retry').addEventListener('click',load);
-  $('download').addEventListener('click',()=>{$('download-note').textContent='Архив скачивается. Его также можно скачать повторно.';resize();});
   window.addEventListener('message',async event=>{
     if (event.origin!==location.origin||event.source!==parent||event.data?.type!=='access-shop:reset') return;
-    epoch++;const result=await request('reset',{});
-    if (result) {order=null;selected='brief';$('seller').open=false;product();}
+    epoch++;stopVideo();$('preview').pause();const result=await request('reset',{});
+    if (result) {order=null;selected='photo-course';$('seller').open=false;product();}
   });
   new ResizeObserver(resize).observe(document.querySelector('main'));
   load();

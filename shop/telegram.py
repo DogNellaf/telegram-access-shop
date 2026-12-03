@@ -98,7 +98,7 @@ def catalog_message(client, chat_id):
         "sendMessage",
         chat_id=chat_id,
         text=notice
-        + "Выберите набор шаблонов или библиотеку на 30 дней. После покупки можно скачать настоящий ZIP. Продление вручную. /terms — условия, /paysupport — помощь.",
+        + "Попробуйте мини-курс «Фото товара на телефон»: посмотрите программу, подтвердите демо-покупку и откройте видеоурок в магазине. /terms — условия, /paysupport — помощь.",
         reply_markup={"inline_keyboard": keyboard},
     )
 
@@ -107,13 +107,19 @@ def send_access(client, workspace, order):
     grant = order.grant
     until = grant.ends_at.strftime("%d.%m.%Y %H:%M UTC") if grant.ends_at else "без ограничения срока"
     notice = "Демо-покупка завершена. Stars не списывались." if workspace.is_demo else "Оплата подтверждена."
+    access_button = {"text": "Скачать материалы", "callback_data": "download:" + str(order.id)}
+    if order.product_id == "photo-course" and webapp_url():
+        access_button = {
+            "text": "Смотреть уроки",
+            "web_app": {"url": webapp_url() + ("&" if "?" in webapp_url() else "?") + "order=" + str(order.id)},
+        }
     client.call(
         "sendMessage",
         chat_id=workspace.telegram_id,
         text=f"{notice} Заказ {str(order.id)[:8].upper()}. Доступ: {until}.",
         reply_markup={
             "inline_keyboard": [
-                [{"text": "Скачать материалы", "callback_data": "download:" + str(order.id)}],
+                [access_button],
                 [{"text": "Мои покупки", "callback_data": "orders"}],
             ]
         },

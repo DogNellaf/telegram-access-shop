@@ -16,7 +16,7 @@ from shop.telegram import BotClient, TelegramError, handle_update
 
 
 def seed():
-    call_command("seed_catalog", stdout=io.StringIO())
+    call_command("seed_catalog", include_legacy=True, stdout=io.StringIO())
 
 
 class ShopTests(TestCase):
@@ -202,7 +202,7 @@ class ApiTests(TestCase):
         workspace_id = self.client.session["workspace"]
         response = self.client.get("/?guided=1&embedded=1")
         self.assertTemplateUsed(response, "shop/guided.html")
-        self.assertContains(response, "Подтвердить демо-покупку")
+        self.assertContains(response, "Открыть доступ к курсу")
         self.assertEqual(self.client.session["workspace"], workspace_id)
         with override_settings(DEMO_MODE=False):
             self.assertEqual(self.client.get("/?guided=1").status_code, 404)

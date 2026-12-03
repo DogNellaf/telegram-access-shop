@@ -8,6 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET
 
 from . import services
+from .course_media import lesson_response
 from .models import Workspace
 from .telegram import BotClient, TelegramError
 from .telegram_auth import validate_init_data
@@ -106,3 +107,8 @@ def deliver(request, workspace, order_id):
     client = BotClient(settings.TELEGRAM_TOKEN, settings.TELEGRAM_TEST_MODE)
     client.document(workspace.telegram_id, order.product_id + "-templates.zip", content)
     return JsonResponse({"message": "ZIP отправлен в чат с ботом. Его можно скачать в Telegram."})
+
+
+@api("GET")
+def lesson(request, workspace, order_id, lesson_index, captions=False):
+    return lesson_response(request, workspace, order_id, lesson_index, captions)

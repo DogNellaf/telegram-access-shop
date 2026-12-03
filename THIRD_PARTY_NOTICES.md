@@ -18,3 +18,11 @@ Both are distributed under SIL Open Font
 License 1.1; the full licenses are retained beside the font files.
 Upstream: https://github.com/google/fonts/tree/main/ofl/firasans and
 https://github.com/google/fonts/tree/main/ofl/firasansextracondensed.
+
+# Demonstration course
+
+The product-photo cover was created with built-in ImageGen for this project.
+It depicts a fictional teaching setup, not an actual instructor or customer.
+Lesson layouts, diagrams, captions and text were authored for the demo. The
+short MP4 clips were encoded with FFmpeg during asset preparation; no FFmpeg
+binary is shipped with the application.

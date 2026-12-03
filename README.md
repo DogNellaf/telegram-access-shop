@@ -2,19 +2,20 @@
 
 [Русский](README.ru.md) · [Tabler attribution](THIRD_PARTY_NOTICES.md)
 
-A working digital-goods shop: pick a template pack or a 30-day library pass,
-pay, download a real ZIP and inspect the same order in the seller dashboard.
-Python/Django, PostgreSQL 17 and a Telegram Stars Bot API adapter share one
-order and access service. This is a demonstration project, not a client case.
+A working course purchase demo: inspect the syllabus and free preview, confirm
+checkout without charges, then play the purchased video lessons inside the shop.
+The sample course is **Product Photos on Your Phone**, with three original
+32-second demonstration lessons and captions. This is a demonstration project,
+not a client case or a commercial training program.
 
-![Storefront](docs/storefront.webp)
+The default storefront is the guided course journey. Python/Django, PostgreSQL 17
+and the Telegram Mini App share the same orders and access checks. Each video and
+caption request verifies the buyer and paid access. Telegram opens the purchased
+course directly from the bot; old purchases remain in the buyer's history.
 
-## Guided purchase
+![Course purchase](docs/guided-purchase.png)
 
-Open `/?guided=1` for the customer walkthrough: one sample product, one checkout
-confirmation without charges, and a real file download. The seller order is shown
-after purchase. This interface uses the same session, orders and access checks as
-the full storefront. `embedded=1` supports the portfolio frame.
+![Purchased lesson](docs/course-lesson.png)
 
 ## Run
 
@@ -27,10 +28,17 @@ the browser demo. It uses real PostgreSQL and server-side access checks;
 payment events are explicitly simulated. Each browser session gets its own
 workspace and seller dashboard. Downloads contain small fictional examples.
 
-The catalog has six permanent packs (39–99 demo Stars) and a library pass
-(149 demo Stars), grouped into documents, projects, checklists and library.
-A pass lasts 30 days and is renewed **manually**. Another
-purchase extends the current end date; replaying the same payment does not.
+The public catalog contains the sample video course. Earlier technical fixtures
+are retired automatically only when they still match the original demo values;
+merchant edits and old purchase downloads are preserved. For compatibility tests,
+`python manage.py seed_catalog --include-legacy` enables the earlier fixtures.
+`/?advanced=1` opens the full seller and payment-testing interface. Temporary
+anonymous demo sessions are cleaned after two days; Telegram purchase history is
+retained.
+
+The course illustration was generated for this demo. Video assets are bundled
+with the public source for reproducibility; the application endpoints enforce
+purchase ownership. The free twelve-second preview is public by design.
 
 ## Telegram bot
 

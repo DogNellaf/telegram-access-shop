@@ -5,6 +5,7 @@
   const base = document.querySelector('meta[name="app-base"]').content;
   const initData = tg?.initData || '';
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let pendingCourse = new URLSearchParams(location.search).get('order');
   let state, selected, tab = 'store', category = 'all', search = '', busy = false, toastTimer;
   function cover(kind) {
     const sheet = '<rect x="40" y="23" width="100" height="116" rx="8" fill="white"/><path d="M59 48h45M59 61h62" opacity=".55"/>';
@@ -19,13 +20,15 @@
   function renderCatalog() {
     const active = document.activeElement?.dataset.category;
     const categories = [{slug:'all',title:'Все'},...state.categories];
+    $('categories').hidden = state.categories.length < 2;
+    document.querySelector('.search-field').hidden = state.products.length < 2;
     if (!categories.some(c=>c.slug===category)) category='all';
     $('categories').innerHTML = categories.map(c=>`<button type="button" data-category="${esc(c.slug)}" aria-pressed="${c.slug===category}">${esc(c.title)}</button>`).join('');
     const query = search.trim().toLocaleLowerCase('ru');
-    const products = state.products.filter(p=>(category==='all'||p.category===category)&&(!query||(p.title+' '+p.description).toLocaleLowerCase('ru').includes(query)));
+    const products = [...state.products].sort((a,b)=>Number(!!b.course)-Number(!!a.course)).filter(p=>(category==='all'||p.category===category)&&(!query||(p.title+' '+p.description).toLocaleLowerCase('ru').includes(query)));
     const n=products.length, noun=n%10===1&&n%100!==11?'товар':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'товара':'товаров';
     $('result-count').textContent=n+' '+noun;
-    $('products').innerHTML = products.length ? products.map(p=>`<article class="product"><div class="product-cover cover-${esc(p.category)}" aria-hidden="true"><span class="cover-label">${p.days?'30 дней':'ZIP'}</span>${cover(p.category)}</div><div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.description)}</p><div class="product-bottom"><span class="price">${p.price}<small>${state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary" data-buy="${esc(p.sku)}">Выбрать</button></div></div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
+    $('products').innerHTML = products.length ? products.map(p=>`<article class="product ${p.course?'course-product':''}"><div class="product-cover cover-${esc(p.category)}" aria-hidden="true"><span class="cover-label">${p.course?'3 урока':p.days?'30 дней':'ZIP'}</span>${p.course?`<img src="${esc(p.course.cover)}" alt="Съёмка товара на телефон">`:cover(p.category)}</div><div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.description)}</p><div class="product-bottom"><span class="price">${p.price}<small>${state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary" data-buy="${esc(p.sku)}">${p.course?'Выбрать курс':'Выбрать'}</button></div></div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
     if (active) $('categories').querySelector(`[data-category="${active}"]`)?.focus({preventScroll:true});
     setBusy(busy);
   }
@@ -42,7 +45,7 @@
     document.querySelectorAll('[data-buy],[data-checkout],[data-deliver],#confirm,#cancel,#refresh,#retry').forEach(button => { button.disabled = value; });
   }
   function backButton() {
-    if ($('checkout').open || tab !== 'store') tg?.BackButton?.show(); else tg?.BackButton?.hide();
+    if ($('checkout').open || $('course-viewer').open || tab !== 'store') tg?.BackButton?.show(); else tg?.BackButton?.hide();
   }
   function navigate(next) {
     if (!['store','purchases'].includes(next)) return;
@@ -59,7 +62,7 @@
     $('purchase-count').textContent = state.stats.paid;
     renderCatalog();
     const date = value => new Date(value).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-    $('orders').innerHTML = state.orders.length ? state.orders.map(o => `<article class="purchase"><div class="purchase-top"><span>№ ${esc(o.number)}</span><span class="order-status">${esc(o.status_label)}</span></div><h2>${esc(o.title)}</h2><p>${o.amount} ${state.demo?'демо-Stars':'Stars'}</p><p>${o.access?(o.access_until?'Доступ до '+date(o.access_until):'Доступ без ограничения срока'):o.status==='paid'?'Срок доступа закончился':'Материалы ещё не доступны'}</p>${o.access?`<button class="button primary" type="button" data-deliver="${o.id}">Получить ZIP в чат</button>`:o.status==='pending'?`<button class="button primary" type="button" data-checkout="${o.id}">Продолжить покупку</button>`:`<button class="button" type="button" data-buy="${esc(o.sku)}">${o.status==='paid'?'Продлить доступ':'Выбрать снова'}</button>`}</article>`).join('') : '<div class="empty"><h2>Пока нет покупок</h2><p>Выберите набор в магазине. После покупки материалы будут доступны здесь и в чат-боте.</p><button type="button" class="button primary" data-tab="store">Открыть магазин</button></div>';
+    $('orders').innerHTML = state.orders.length ? state.orders.map(o => `<article class="purchase"><div class="purchase-top"><span>№ ${esc(o.number)}</span><span class="order-status">${esc(o.status_label)}</span></div><h2>${esc(o.title)}</h2><p>${o.amount} ${state.demo?'демо-Stars':'Stars'}</p><p>${o.access?(o.access_until?'Доступ до '+date(o.access_until):'Доступ без ограничения срока'):o.status==='paid'?'Срок доступа закончился':'Материалы ещё не доступны'}</p>${o.access&&o.course?`<button class="button primary" type="button" data-watch="${o.id}">Смотреть уроки</button>`:o.access?`<button class="button primary" type="button" data-deliver="${o.id}">Получить ZIP в чат</button>`:o.status==='pending'?`<button class="button primary" type="button" data-checkout="${o.id}">Продолжить покупку</button>`:`<button class="button" type="button" data-buy="${esc(o.sku)}">${o.status==='paid'?'Продлить доступ':'Выбрать снова'}</button>`}</article>`).join('') : '<div class="empty"><h2>Пока нет покупок</h2><p>Выберите набор в магазине. После покупки материалы будут доступны здесь и в чат-боте.</p><button type="button" class="button primary" data-tab="store">Открыть магазин</button></div>';
     $('entry').hidden = true; $('app').hidden = false; setBusy(busy);
   }
   async function request(path, data) {
@@ -88,7 +91,7 @@
     $('checkout-description').textContent = state.products.find(p=>p.sku===order.sku)?.description || '';
     $('checkout-price').textContent = order.amount + (state.demo?' демо-Stars':' Stars');
     $('checkout-label').textContent = state.demo?'ДЕМО-ПОКУПКА':'ОПЛАТА STARS';
-    $('checkout-notice').textContent = state.demo?'Это имитация покупки. Stars не списываются. После подтверждения можно получить ZIP в чат с ботом.':'Оплата откроется в Telegram. Доступ появится после подтверждения платежа.';
+    $('checkout-notice').textContent = order.course&&state.demo?'Демо-покупка без списания Stars. После подтверждения можно сразу смотреть уроки.':state.demo?'Это имитация покупки. Stars не списываются. После подтверждения можно получить ZIP в чат с ботом.':'Оплата откроется в Telegram. Доступ появится после подтверждения платежа.';
     $('confirm').textContent = state.demo?'Получить без списания':'Оплатить Stars';
     $('checkout-feedback').textContent = '';
     $('checkout').showModal(); backButton();
@@ -118,6 +121,9 @@
     if (button.hasAttribute('data-clear-filters')) { category='all';search='';$('catalog-search').value='';renderCatalog();return; }
     if (button.id==='close-checkout') return closeCheckout();
     if (busy) return;
+    if (button.id==='close-course') return closeCourse();
+    if (button.dataset.lesson) return watchLesson(Number(button.dataset.lesson));
+    if (button.dataset.watch) return openCourse(button.dataset.watch);
     if (button.dataset.buy) {
       const result = await request('orders',{sku:button.dataset.buy});
       if (result) openCheckout(result.order_id);
@@ -129,11 +135,44 @@
       if (result) { closeCheckout(); navigate('purchases'); }
     } else if (button.id==='refresh' || button.id==='retry') await load();
   });
+  let courseOrder, courseEpoch=0, courseUrls=[];
+  function clearCourseMedia() {
+    $('course-player').pause();$('course-player').removeAttribute('src');$('course-player').replaceChildren();$('course-player').load();
+    courseUrls.forEach(url=>URL.revokeObjectURL(url));courseUrls=[];
+  }
+  function closeCourse() {courseEpoch++;clearCourseMedia();$('course-viewer').close();}
+  function openCourse(id) {
+    courseOrder=state.orders.find(order=>order.id===id&&order.access&&order.course);
+    if(!courseOrder)return;
+    $('course-title').textContent=courseOrder.title;
+    $('course-lessons').innerHTML=courseOrder.course.lessons.map((lesson,index)=>`<button type="button" class="button" data-lesson="${index+1}">${index+1}. ${esc(lesson.title)}</button>`).join('');
+    $('course-viewer').showModal();backButton();watchLesson(1);
+  }
+  async function watchLesson(index) {
+    if(!courseOrder?.access||!courseOrder.course.lessons[index-1])return;
+    const epoch=++courseEpoch;clearCourseMedia();
+    $('course-feedback').textContent='Загружаем урок…';
+    try {
+      const opts={headers:{'X-Telegram-Init-Data':initData},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)};
+      const url=base+'api/orders/'+courseOrder.id+'/lessons/'+index;
+      const [video,captions]=await Promise.all([fetch(url,opts),fetch(url+'/captions',opts)]);
+      if(!video.ok||!captions.ok)throw Error('Урок недоступен. Обновите покупки и попробуйте ещё раз.');
+      const [movie,text]=await Promise.all([video.blob(),captions.blob()]);
+      if(epoch!==courseEpoch)return;
+      const movieUrl=URL.createObjectURL(movie),captionUrl=URL.createObjectURL(text);courseUrls=[movieUrl,captionUrl];
+      $('course-player').src=movieUrl;
+      const track=document.createElement('track');track.kind='captions';track.srclang='ru';track.label='Русский';track.src=captionUrl;$('course-player').appendChild(track);
+      $('course-feedback').textContent=courseOrder.course.lessons[index-1].title+' · Текстовые пояснения без звука';
+      $('course-player').play().catch(()=>{});
+    } catch(error) {if(epoch===courseEpoch)$('course-feedback').textContent='Не удалось загрузить урок. Нажмите на его название, чтобы повторить.';}
+  }
+  $('course-viewer').addEventListener('close',()=>{courseEpoch++;clearCourseMedia();backButton();});
   $('checkout').addEventListener('close',backButton);
   $('catalog-search').addEventListener('input',event=>{search=event.target.value;if(state)renderCatalog();});
-  tg?.BackButton?.onClick(()=>{if($('checkout').open)closeCheckout();else navigate('store');});
+  tg?.BackButton?.onClick(()=>{if($('course-viewer').open)closeCourse();else if($('checkout').open)closeCheckout();else navigate('store');});
   async function load() {
     const result = await request('state');
+    if(result&&pendingCourse){const id=pendingCourse;pendingCourse=null;if(state.orders.some(order=>order.id===id&&order.access&&order.course)){navigate('purchases');openCourse(id);}}
     if (!result && !state) { $('entry-text').textContent = 'Не удалось подключиться. Попробуйте ещё раз или откройте магазин заново через бота.'; $('retry').hidden = false; }
   }
   tg?.ready(); tg?.expand();

@@ -9,6 +9,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 
 from . import services
+from .course_media import lesson_response
 from .models import Workspace
 
 
@@ -65,7 +66,7 @@ def index(request):
     workspace_for(request)
     return render(
         request,
-        "shop/guided.html" if request.GET.get("guided") == "1" else "shop/index.html",
+        "shop/index.html" if request.GET.get("advanced") == "1" else "shop/guided.html",
         {"base": settings.BASE_PATH, "embedded": request.GET.get("embedded") == "1"},
     )
 
@@ -148,6 +149,11 @@ def reset(request, workspace):
     workspace.generation += 1
     workspace.save(update_fields=["offset_seconds", "generation"])
     return JsonResponse({"message": "Новая демосессия готова.", "state": services.snapshot(workspace)})
+
+
+@api("GET")
+def lesson(request, workspace, order_id, lesson_index, captions=False):
+    return lesson_response(request, workspace, order_id, lesson_index, captions)
 
 
 @api("GET")

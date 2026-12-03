@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from .catalog import FILES
+from .courses import LESSONS, describe
 from .models import Event, Grant, Order, Product, Receipt, Workspace
 
 
@@ -160,11 +161,22 @@ def close_order(workspace, order_id, status):
     return order
 
 
-def content(workspace, order_id):
+def paid_order(workspace, order_id):
     order = find_order(workspace, order_id)
     grant = Grant.objects.filter(order=order).first()
     if order.status != "paid" or not grant or (grant.ends_at and grant.ends_at <= workspace.now()):
         raise ShopError("Доступ неактивен. Для библиотеки оформите новый срок.", 403)
+    return order
+
+
+def content(workspace, order_id):
+    order = paid_order(workspace, order_id)
+    if order.product_id == "photo-course":
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+            for lesson in LESSONS:
+                archive.write(lesson["file"], lesson["file"].name)
+        return order, data.getvalue()
     files = (
         FILES[order.product_id]
         if order.product_id != "library"
@@ -200,6 +212,7 @@ def snapshot(workspace):
             "access": active,
             "access_until": grant.ends_at.isoformat() if grant and grant.ends_at else None,
             "events": [{"kind": e.kind, "text": e.text, "at": e.at.isoformat()} for e in order.events.order_by("id")],
+            "course": describe(order.product_id),
         }
 
     products = list(
@@ -208,6 +221,8 @@ def snapshot(workspace):
         .values("sku", "title", "description", "price", "days", "category")
     )
     counts = Counter(product["category"] for product in products)
+    for product in products:
+        product["course"] = describe(product["sku"])
     return {
         "now": workspace.now().isoformat(),
         "demo": workspace.is_demo,

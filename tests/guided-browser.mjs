@@ -14,34 +14,40 @@ try {
  const shot=async label=>{if(out)await page.screenshot({path:out+'/'+label+'.png',fullPage:true})};
  await page.goto(base+'?guided=1&embedded=1',{waitUntil:'networkidle'});
  await check('one obvious purchase action with no registration or real payment',async()=>{
-  await page.getByRole('button',{name:'Купить в демо',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Купить доступ в демо',exact:true}).waitFor();
   assert.match(await page.locator('.safe').innerText(),/Деньги и Stars не списываются/);
   assert.equal(await page.locator('#seller').isVisible(),false);
-  assert.equal((await state()).stats.orders,0);await shot('product');
+  assert.equal((await state()).stats.orders,0);assert.equal(await page.locator('#curriculum li').count(),3);await shot('course');
  });
  await check('double click creates one order and reload resumes checkout',async()=>{
   await page.locator('#buy').evaluate(button=>{button.click();button.click()});
-  await page.getByRole('heading',{name:'Подтвердите покупку'}).waitFor();
+  await page.getByRole('heading',{name:'Откроем видеоуроки?'}).waitFor();
   assert.equal((await state()).stats.orders,1);
   await page.reload({waitUntil:'networkidle'});
-  await page.getByRole('button',{name:'Подтвердить демо-покупку'}).waitFor();await shot('confirm');
+  await page.getByRole('button',{name:'Открыть доступ к курсу'}).waitFor();await shot('confirm');
  });
- await check('confirmation produces a real download and the same seller order',async()=>{
-  await page.getByRole('button',{name:'Подтвердить демо-покупку'}).click();
-  await page.getByRole('heading',{name:'Ваши файлы готовы'}).waitFor();
-  const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Скачать материалы'}).click()]);
-  assert.equal(file.suggestedFilename(),'brief-templates.zip');assert.equal(await file.failure(),null);
+ await check('paid course opens real video with captions and matching seller order',async()=>{
+  const pending=(await state()).orders[0];
+  assert.equal((await page.request.get(base+'api/orders/'+pending.id+'/lessons/1')).status(),403);
+  await page.getByRole('button',{name:'Открыть доступ к курсу'}).click();
+  await page.getByRole('heading',{name:'Доступ к курсу открыт'}).waitFor();
+  await page.getByRole('button',{name:'Смотреть первый урок'}).click();
+  await page.waitForFunction(()=>document.querySelector('#player').currentTime>.1&&document.querySelector('#player').duration>31);
+  assert.equal(await page.locator('#player track[kind="captions"]').count(),1);
   await page.getByText('Что увидел продавец',{exact:true}).click();
   const snapshot=await state();
   assert.equal(snapshot.stats.paid,1);assert.equal(snapshot.stats.grants,1);
   assert.ok((await page.locator('#seller-order').innerText()).includes(snapshot.orders[0].number));
-  await shot('files');await page.reload({waitUntil:'networkidle'});
-  await page.getByRole('heading',{name:'Ваши файлы готовы'}).waitFor();
+  await shot('lesson');await page.reload({waitUntil:'networkidle'});
+  await page.getByRole('heading',{name:'Доступ к курсу открыт'}).waitFor();
+  await page.locator('[data-lesson="2"]').click();
+  await page.waitForFunction(()=>document.querySelector('#player').currentTime>.1);
+  assert.match(await page.locator('#lesson-title').innerText(),/Чистый фон/);
  });
  await check('reset and cancellation never grant access',async()=>{
   await page.evaluate(()=>window.dispatchEvent(new MessageEvent('message',{source:parent,origin:location.origin,data:{type:'access-shop:reset'}})));
   await page.locator('#buy').waitFor({state:'visible'});await page.locator('#buy').click();
-  await page.getByRole('button',{name:'Вернуться к товару'}).click();
+  await page.getByRole('button',{name:'Вернуться к курсу'}).click();
   await page.locator('#buy').waitFor({state:'visible'});
   assert.equal((await state()).stats.paid,0);assert.equal((await state()).stats.grants,0);
  });
@@ -52,7 +58,7 @@ try {
   }
   for(const step of ['choose','checkout','done']){
    if(step==='checkout')await page.locator('#buy').click();
-   if(step==='done')await page.locator('#confirm').click();
+   if(step==='done'){await page.locator('#confirm').click();await page.locator('#watch').click();}
    await page.locator('#'+step).waitFor({state:'visible'});
    const report=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
    assert.deepEqual(report.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[]);

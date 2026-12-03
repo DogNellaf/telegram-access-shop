@@ -1,34 +1,17 @@
 {% load static %}<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token }}"><meta name="app-base" content="{{ base }}">
-<title>Попробуйте покупку — демо-магазин DogNellaf</title>
-<link rel="stylesheet" href="{% static 'shop/guided.css' %}">
-<script defer src="{% static 'shop/guided.js' %}"></script></head>
+<title>Фото товара на телефон — демо-покупка курса</title>
+<link rel="stylesheet" href="{% static 'shop/guided.css' %}"><script defer src="{% static 'shop/guided.js' %}"></script></head>
 <body><main class="guide">
-    <ol class="steps" aria-label="Шаги покупки"><li data-step="choose" aria-current="step">Товар</li><li data-step="checkout">Подтверждение</li><li data-step="done">Ваши файлы</li></ol>
-    <p class="safe">Это демо. Деньги и Stars не списываются, карта и регистрация не нужны.</p>
-    <div id="feedback" role="status" aria-live="polite">Загружаем товар…</div>
-    <button type="button" class="secondary" id="retry" hidden>Попробовать ещё раз</button>
-    <section id="choose" aria-labelledby="choose-title" hidden>
-        <p class="eyebrow">Попробуйте на этом наборе</p>
-        <h1 id="choose-title">Набор шаблонов</h1><p id="description"></p>
-        <div class="product-meta"><span id="price"></span><span id="access"></span></div><p class="hint" id="example-price"></p>
-        <button type="button" class="primary" id="buy">Купить в демо</button>
-        <p class="hint">Дальше — подтверждение покупки. Затем сможете скачать файлы.</p>
-        <details class="other-products"><summary>Выбрать другой товар</summary><label for="product">Товар</label><select id="product"></select></details>
-    </section>
-    <section id="checkout" aria-labelledby="checkout-title" hidden>
-        <p class="eyebrow">Остался один шаг</p><h1 id="checkout-title" tabindex="-1">Подтвердите покупку</h1>
-        <div class="receipt"><b id="order-title"></b><span id="order-price"></span></div>
-        <p>В настоящем магазине здесь проходит оплата в Telegram. В демо достаточно нажать кнопку ниже.</p>
-        <button type="button" class="primary" id="confirm">Подтвердить демо-покупку</button>
-        <button type="button" class="secondary" id="cancel">Вернуться к товару</button>
-    </section>
-    <section id="done" aria-labelledby="done-title" hidden>
-        <p class="eyebrow success">Покупка завершена</p><h1 id="done-title" tabindex="-1">Ваши файлы готовы</h1>
-        <p id="delivery-title"></p><p>Нажмите «Скачать материалы» — получите ZIP-архив с файлами выбранного набора.</p>
-        <a class="primary" id="download" download>Скачать материалы</a>
-        <p class="hint" id="download-note">Файлы настоящие. Их можно открыть и посмотреть.</p>
-        <details id="seller"><summary>Что увидел продавец</summary><p>Этот заказ уже появился у продавца. Передавать файлы вручную ему не пришлось.</p><dl id="seller-order"></dl></details>
-    </section>
+<ol class="steps" aria-label="Шаги покупки"><li data-step="choose" aria-current="step">Курс</li><li data-step="checkout">Подтверждение</li><li data-step="done">Уроки</li></ol>
+<p class="safe">Это демо. Деньги и Stars не списываются.</p><div id="feedback" role="status" aria-live="polite">Загружаем курс…</div><button type="button" class="secondary" id="retry" hidden>Попробовать ещё раз</button>
+<section id="choose" aria-labelledby="choose-title" hidden>
+<div class="course-overview"><img id="course-cover" class="course-cover" alt="Съёмка товара на телефон у окна"><div><p class="eyebrow">Демонстрационный мини-курс</p><h1 id="choose-title">Фото товара на телефон</h1><p id="description"></p><p class="free-price">Бесплатно в демо</p><button type="button" class="primary" id="buy">Купить доступ в демо</button><p class="hint">После подтверждения откроются три видеоурока.</p></div></div>
+<h2>Что входит в курс</h2><ol class="curriculum" id="curriculum"></ol>
+<details class="preview"><summary>Посмотреть фрагмент урока · 12 секунд</summary><video id="preview" controls playsinline preload="none" aria-label="Бесплатный фрагмент видеоурока"></video></details>
+<p class="hint">Это короткие учебные примеры с текстовыми пояснениями, без звука.</p>
+</section>
+<section id="checkout" aria-labelledby="checkout-title" hidden><p class="eyebrow">Покупка доступа к курсу</p><h1 id="checkout-title" tabindex="-1">Откроем видеоуроки?</h1><div class="receipt"><b id="order-title"></b><span>Без списания денег</span></div><p>В обычном магазине здесь проходит оплата. В демо просто подтвердите покупку — и сможете смотреть уроки.</p><button type="button" class="primary" id="confirm">Открыть доступ к курсу</button><button type="button" class="secondary" id="cancel">Вернуться к курсу</button></section>
+<section id="done" aria-labelledby="done-title" hidden><p class="eyebrow success">Покупка завершена</p><h1 id="done-title" tabindex="-1">Доступ к курсу открыт</h1><p id="delivery-title"></p><p>Уроки уже доступны. Нажмите кнопку и начните смотреть.</p><button type="button" class="primary" id="watch">Смотреть первый урок</button><div id="player-panel" hidden><h2 id="lesson-title" tabindex="-1"></h2><video id="player" controls playsinline preload="metadata" aria-label="Видеоурок курса"></video><p class="hint">В уроке текстовые пояснения без звука. При необходимости включите субтитры в плеере.</p></div><div id="lesson-buttons" class="lesson-buttons"></div><details id="seller"><summary>Что увидел продавец</summary><p>Заказ оплачен, доступ к курсу выдан. Открывать уроки покупателю вручную продавцу не пришлось.</p><dl id="seller-order"></dl></details></section>
 </main></body></html>

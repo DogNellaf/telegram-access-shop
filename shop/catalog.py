@@ -1,4 +1,12 @@
-CATALOG = [
+EXAMPLE_CATALOG = [
+    {
+        "sku": "photo-course",
+        "category": "courses",
+        "title": "Фото товара на телефон",
+        "description": "Мини-курс: свет у окна, чистый фон и кадр для объявления. Три коротких видеоурока. После покупки можно сразу смотреть в магазине.",
+        "price": 99,
+        "days": 0,
+    },
     {
         "sku": "brief",
         "category": "documents",
@@ -57,7 +65,10 @@ CATALOG = [
     },
 ]
 
-# Fictional downloadable examples bundled with the actual application.
+CATALOG = EXAMPLE_CATALOG[:1]
+LEGACY_CATALOG = EXAMPLE_CATALOG[1:]
+
+# Retained for downloads belonging to earlier purchases and compatibility tests.
 FILES = {
     "proposal": {
         "01-proposal.md": "# Предложение по проекту\n\n## Задача\nКакой результат ожидает заказчик.\n\n## Объём работ\nЧто входит в предложение.\n\n## Результат\nЧто передаём по окончании.\n\nДемонстрационный шаблон.\n",
