@@ -8,6 +8,7 @@ from unittest.mock import patch
 from django.core.management import call_command
 from django.db import close_old_connections
 from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 
 from shop import services
 from shop.models import Event, Grant, Order, Product, Receipt, Workspace
@@ -33,6 +34,23 @@ class ShopTests(TestCase):
         Product.objects.filter(pk="brief").update(price=99)
         seed()
         self.assertEqual(Product.objects.get(pk="brief").price, 99)
+
+    def test_purge_only_removes_old_anonymous_demo_workspaces(self):
+        anonymous = Workspace.objects.create(is_demo=True)
+        telegram = Workspace.objects.create(is_demo=True, telegram_id=102030)
+        native = Workspace.objects.create(is_demo=False, telegram_id=102031)
+        order = services.create_order(telegram, "brief")
+        services.simulate_payment(telegram, order.id)
+        Workspace.objects.filter(pk__in=[anonymous.pk, telegram.pk, native.pk]).update(
+            created_at=timezone.now() - timedelta(days=3)
+        )
+        call_command("purge_demo", stdout=io.StringIO())
+        self.assertFalse(Workspace.objects.filter(pk=anonymous.pk).exists())
+        self.assertTrue(Workspace.objects.filter(pk=telegram.pk).exists())
+        self.assertTrue(Workspace.objects.filter(pk=native.pk).exists())
+        self.assertTrue(Order.objects.filter(pk=order.pk, status="paid").exists())
+        self.assertTrue(Receipt.objects.filter(order_id=order.pk).exists())
+        self.assertTrue(Grant.objects.filter(order_id=order.pk).exists())
 
     def test_order_snapshots_price_and_period(self):
         order = self.order("library")
