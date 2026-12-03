@@ -6,14 +6,16 @@
   <meta name="color-scheme" content="light">
   <meta name="app-base" content="{{ base }}">
   <title>DogNellaf · Магазин</title>
+  <link rel="stylesheet" href="{% static 'shop/vendor/shop-item.css' %}">
   <link rel="stylesheet" href="{% static 'shop/miniapp-fonts.css' %}">
   <link rel="stylesheet" href="{% static 'shop/miniapp.css' %}">
+  <link rel="stylesheet" href="{% static 'shop/storefront-mini.css' %}">
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   <script defer src="{% static 'shop/miniapp.js' %}"></script>
 </head>
 <body>
   <div class="mini-shell">
-    <header class="mini-header"><a class="wordmark" href="{{ base }}"><span class="brand-symbol" aria-hidden="true">D</span><span>DogNellaf<small>Курсы и материалы</small></span></a><span class="mode-label" id="mode-label">Магазин</span></header>
+    <header class="mini-header navbar"><div class="wordmark"><span class="brand-symbol" aria-hidden="true">D</span><span>DogNellaf<small>Магазин мини-курсов</small></span></div><span class="mode-label" id="mode-label">Магазин</span></header>
     <div id="entry" class="entry"><span class="entry-symbol" aria-hidden="true">D</span><h1>Магазин в Telegram</h1><p id="entry-text">Подключаем ваши покупки…</p>{% if bot_username %}<a class="button primary" id="bot-link" href="https://t.me/{{ bot_username }}" hidden>Открыть бота</a>{% endif %}<button class="button" id="retry" type="button" hidden>Повторить подключение</button></div>
     <div id="app" hidden>
       <aside class="demo-notice" id="demo-notice" hidden><span aria-hidden="true">i</span><p>Демо-покупка без списания Stars</p></aside>
@@ -23,7 +25,7 @@
         <section id="purchases" aria-labelledby="purchases-title" hidden><div class="section-intro"><h1 id="purchases-title">Мои покупки</h1><p>Ваши курсы и ранее купленные материалы</p></div><button type="button" class="button refresh" id="refresh">Обновить покупки</button><div id="orders" class="purchase-list"></div></section>
       </main>
     </div>
-    <footer class="mini-footer"><span>Магазин от DogNellaf</span><span>Файлы в Telegram</span></footer>
+    <footer class="mini-footer"><span>Магазин от DogNellaf</span><span>От покупки к обучению</span></footer>
   </div>
   <div class="notice" role="status" aria-live="polite" id="notice" hidden></div>
   <dialog id="checkout" aria-labelledby="checkout-title"><div class="dialog-head"><span class="eyebrow" id="checkout-label">Подтверждение</span><button type="button" id="close-checkout" aria-label="Закрыть">×</button></div><h2 id="checkout-title">Ваш заказ</h2><p id="checkout-description"></p><div class="checkout-price" id="checkout-price"></div><p id="checkout-notice"></p><p class="dialog-feedback" id="checkout-feedback" role="status" aria-live="polite"></p><button type="button" class="button primary" id="confirm">Подтвердить покупку</button><button type="button" class="button" id="cancel">Отменить заказ</button></dialog>

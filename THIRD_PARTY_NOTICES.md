@@ -26,3 +26,13 @@ It depicts a fictional teaching setup, not an actual instructor or customer.
 Lesson layouts, diagrams, captions and text were authored for the demo. The
 short MP4 clips were encoded with FFmpeg during asset preparation; no FFmpeg
 binary is shipped with the application.
+
+# Start Bootstrap Shop Item
+
+The course storefront adapts the product overview, Bootstrap grid, navbar,
+cards and checkout styling of [Start Bootstrap Shop Item](https://github.com/StartBootstrap/startbootstrap-shop-item).
+Upstream revision: `7eee6160f7960c64d91431deeec7cac2457e689f`. The complete unmodified Bootstrap 5.2.3 CSS
+is retained as `shop/static/shop/vendor/shop-item.css`; no CDN or Bootstrap
+JavaScript is required. The source layout reference and MIT license are kept
+beside it as `SHOP-ITEM-UPSTREAM.html` and `SHOP-ITEM-LICENSE`.
+The original course imagery, content and access controls are this project's.

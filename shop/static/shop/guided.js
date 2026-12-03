@@ -63,6 +63,7 @@
   function stopVideo() {
     $('player').pause();$('player').removeAttribute('src');$('player').replaceChildren();$('player').load();
     $('player-panel').hidden = true;
+    $('access-cover').hidden = false;
   }
   function done(focus) {
     $('delivery-title').textContent = order.title;
@@ -78,7 +79,7 @@
     $('player').pause();$('player').replaceChildren();
     $('player').src = base+'api/orders/'+order.id+'/lessons/'+index;
     const captions=document.createElement('track');captions.kind='captions';captions.srclang='ru';captions.label='Русский';captions.src=base+'api/orders/'+order.id+'/lessons/'+index+'/captions';$('player').appendChild(captions);
-    $('player-panel').hidden = false;$('watch').hidden = true;
+    $('player-panel').hidden = false;$('watch').hidden = true;$('access-cover').hidden = true;
     $('player').play().catch(()=>{});
     document.querySelectorAll('[data-lesson]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.lesson)===index)));
     resize();

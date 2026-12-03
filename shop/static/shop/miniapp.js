@@ -28,7 +28,12 @@
     const products = [...state.products].sort((a,b)=>Number(!!b.course)-Number(!!a.course)).filter(p=>(category==='all'||p.category===category)&&(!query||(p.title+' '+p.description).toLocaleLowerCase('ru').includes(query)));
     const n=products.length, noun=n%10===1&&n%100!==11?'товар':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'товара':'товаров';
     $('result-count').textContent=n+' '+noun;
-    $('products').innerHTML = products.length ? products.map(p=>`<article class="product ${p.course?'course-product':''}"><div class="product-cover cover-${esc(p.category)}" aria-hidden="true"><span class="cover-label">${p.course?'3 урока':p.days?'30 дней':'ZIP'}</span>${p.course?`<img src="${esc(p.course.cover)}" alt="Съёмка товара на телефон">`:cover(p.category)}</div><div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.description)}</p><div class="product-bottom"><span class="price">${p.price}<small>${state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary" data-buy="${esc(p.sku)}">${p.course?'Выбрать курс':'Выбрать'}</button></div></div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
+    $('products').innerHTML = products.length ? products.map(p=>`<article class="product card ${p.course?'course-product':''}">
+      <div class="product-cover cover-${esc(p.category)}" aria-hidden="true"><span class="cover-label">${p.course?'Мини-курс':p.days?'30 дней':'ZIP'}</span>${p.course?`<img src="${esc(p.course.cover)}" alt="">`:cover(p.category)}</div>
+      <div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.course?'Простые приёмы света, фона и кадра для съёмки товара без фотостудии.':p.description)}</p>
+      ${p.course?'<p class="course-card-facts">3 видеоурока · Субтитры · Для начинающих</p>':''}
+      <div class="product-bottom"><span class="price">${p.course&&state.demo?'Бесплатно':p.price}<small>${p.course&&state.demo?'в демо':state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary btn" data-buy="${esc(p.sku)}">${p.course?'Купить доступ':'Выбрать'}</button>${p.course?'<p class="buy-hint">Уроки откроются сразу после подтверждения</p>':''}</div>
+      ${p.course?`<div class="course-card-program"><h3>Программа курса</h3><ul>${p.course.lessons.map(l=>`<li><span>${esc(l.title)}</span><small>${l.seconds} сек.</small></li>`).join('')}</ul><details><summary>Посмотреть бесплатный фрагмент</summary><video controls playsinline preload="none" poster="${esc(p.course.cover)}" src="${esc(p.course.preview)}" aria-label="Бесплатный фрагмент урока"><track kind="captions" srclang="ru" label="Русский" src="${esc(p.course.preview_captions)}"></video></details></div>`:''}</div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
     if (active) $('categories').querySelector(`[data-category="${active}"]`)?.focus({preventScroll:true});
     setBusy(busy);
   }
@@ -176,7 +181,7 @@
     if (!result && !state) { $('entry-text').textContent = 'Не удалось подключиться. Попробуйте ещё раз или откройте магазин заново через бота.'; $('retry').hidden = false; }
   }
   tg?.ready(); tg?.expand();
-  tg?.setHeaderColor?.('#ffffff'); tg?.setBackgroundColor?.('#f5f7fb');
+  tg?.setHeaderColor?.('#f5f7f6'); tg?.setBackgroundColor?.('#f5f7f6');
   if (tg?.isVersionAtLeast?.('7.10')) tg.setBottomBarColor('#ffffff');
   if (!initData) {
     $('entry-text').textContent = 'Откройте Mini App кнопкой «Открыть магазин» в Telegram-боте. Здесь появятся ваши товары и покупки.';

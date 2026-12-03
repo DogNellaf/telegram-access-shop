@@ -1,6 +1,6 @@
 # Telegram Access Shop · Практика
 
-[Русский](README.ru.md) · [Tabler attribution](THIRD_PARTY_NOTICES.md)
+[Русский](README.ru.md) · [UI licenses](THIRD_PARTY_NOTICES.md)
 
 A working course purchase demo: inspect the syllabus and free preview, confirm
 checkout without charges, then play the purchased video lessons inside the shop.
@@ -179,8 +179,12 @@ and run axe WCAG A/AA checks. CI also builds and publishes the versioned image.
 `shop/services.py` owns orders, receipts, grants and downloads; `shop/views.py`
 contains the demo-only HTTP API; `shop/telegram.py` is the real Bot API adapter;
 `runbot` polls Telegram; `shop/catalog.py` contains fictional downloadable files.
-Tabler 1.7.5 components are vendored with the MIT license. The Mini App loads
+The storefront adapts Start Bootstrap Shop Item 5.0.6 (Bootstrap 5.2.3, MIT):
+product gallery, purchase panel, order summary and a course library. The Mini App
+uses the same visual language. Upstream CSS and licenses are vendored locally;
+the advanced seller interface retains Tabler 1.7.5. The Mini App loads
 the official Telegram SDK; the standalone storefront has no remote assets.
-No analytics, generative artwork, client data or invented commercial results.
+No analytics, client data or invented commercial results. The fictional course
+cover is AI-generated; see THIRD_PARTY_NOTICES.md for asset provenance.
 
 MIT.
