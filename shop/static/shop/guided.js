@@ -144,7 +144,8 @@
     $('feedback').textContent = '';
     selectCourse(button.dataset.course);
     renderSelection(true);
-    document.querySelector('.shop-header').scrollIntoView({block:'start'});
+    if (parent === window) window.scrollTo(0, 0);
+    else parent.postMessage({type:'access-shop:scroll-top'}, location.origin);
   });
   $('buy').addEventListener('click',async()=>{
     if (busy) return;
