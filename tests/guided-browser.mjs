@@ -14,22 +14,23 @@ try {
  const shot=async label=>{if(out)await page.screenshot({path:out+'/'+label+'.png',fullPage:true})};
  await page.goto(base+'?guided=1&embedded=1',{waitUntil:'networkidle'});
  await check('one obvious purchase action with no registration or real payment',async()=>{
-  await page.getByRole('button',{name:'Купить доступ в демо',exact:true}).waitFor();
-  assert.match(await page.locator('.safe').innerText(),/Деньги и Stars не списываются/);
+  await page.getByRole('button',{name:'Купить курс',exact:true}).waitFor();
+  assert.equal(await page.locator('.demo-badge').count(),1);
+  assert.match(await page.locator('.demo-badge').innerText(),/Демо · без списаний/);
   assert.equal(await page.locator('#seller').isVisible(),false);
   assert.equal((await state()).stats.orders,0);assert.equal(await page.locator('#curriculum li').count(),3);await shot('course');
  });
  await check('double click creates one order and reload resumes checkout',async()=>{
   await page.locator('#buy').evaluate(button=>{button.click();button.click()});
-  await page.getByRole('heading',{name:'Откроем видеоуроки?'}).waitFor();
+  await page.getByRole('heading',{name:'Ваш заказ'}).waitFor();
   assert.equal((await state()).stats.orders,1);
   await page.reload({waitUntil:'networkidle'});
-  await page.getByRole('button',{name:'Открыть доступ к курсу'}).waitFor();await shot('confirm');
+  await page.getByRole('button',{name:'Подтвердить покупку'}).waitFor();await shot('confirm');
  });
  await check('paid course opens real video with captions and matching seller order',async()=>{
   const pending=(await state()).orders[0];
   assert.equal((await page.request.get(base+'api/orders/'+pending.id+'/lessons/1')).status(),403);
-  await page.getByRole('button',{name:'Открыть доступ к курсу'}).click();
+  await page.getByRole('button',{name:'Подтвердить покупку'}).click();
   await page.getByRole('heading',{name:'Доступ к курсу открыт'}).waitFor();
   await page.getByRole('button',{name:'Смотреть первый урок'}).click();
   await page.waitForFunction(()=>document.querySelector('#player').currentTime>.1&&document.querySelector('#player').duration>31);

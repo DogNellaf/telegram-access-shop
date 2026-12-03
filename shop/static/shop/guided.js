@@ -46,6 +46,7 @@
     if (!item?.course) {error('Курс сейчас недоступен. Попробуйте позже.');return;}
     selected = item.sku;
     $('choose-title').textContent = item.title;
+    $('course-price').innerHTML = esc(item.price)+' <span>Stars</span>';
     $('description').textContent = 'Простые приёмы света, фона и кадра для съёмки товара без фотостудии.';
     $('course-cover').src = item.course.cover;
     $('preview').replaceChildren();
@@ -58,6 +59,7 @@
   function checkout(focus) {
     $('preview').pause();
     $('order-title').textContent = order.title;
+    $('checkout-total').textContent = order.amount+' Stars';
     show('checkout',focus);
   }
   function stopVideo() {
@@ -67,7 +69,7 @@
   }
   function done(focus) {
     $('delivery-title').textContent = order.title;
-    $('seller-order').innerHTML = [['Заказ',order.number],['Курс',order.title],['Статус','Доступ открыт'],['Сумма',order.amount+' демо-Stars']].map(([key,value])=>'<dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd>').join('');
+    $('seller-order').innerHTML = [['Заказ',order.number],['Курс',order.title],['Статус','Доступ открыт'],['Сумма',order.amount+' Stars']].map(([key,value])=>'<dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd>').join('');
     $('lesson-buttons').innerHTML = order.course.lessons.map((lesson,index)=>'<button type="button" class="lesson-button" data-lesson="'+(index+1)+'">'+(index+1)+'. '+esc(lesson.title)+'</button>').join('');
     $('watch').hidden = false;stopVideo();show('done',focus);
   }

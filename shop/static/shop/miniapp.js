@@ -28,12 +28,12 @@
     const products = [...state.products].sort((a,b)=>Number(!!b.course)-Number(!!a.course)).filter(p=>(category==='all'||p.category===category)&&(!query||(p.title+' '+p.description).toLocaleLowerCase('ru').includes(query)));
     const n=products.length, noun=n%10===1&&n%100!==11?'товар':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'товара':'товаров';
     $('result-count').textContent=n+' '+noun;
+    $('result-count').hidden=state.products.length<2;
     $('products').innerHTML = products.length ? products.map(p=>`<article class="product card ${p.course?'course-product':''}">
-      <div class="product-cover cover-${esc(p.category)}" aria-hidden="true"><span class="cover-label">${p.course?'Мини-курс':p.days?'30 дней':'ZIP'}</span>${p.course?`<img src="${esc(p.course.cover)}" alt="">`:cover(p.category)}</div>
+      <div class="product-cover cover-${esc(p.category)}" aria-hidden="true">${p.course?`<img src="${esc(p.course.cover)}" alt="">`:`<span class="cover-label">${p.days?'30 дней':'ZIP'}</span>${cover(p.category)}`}</div>
       <div class="product-body"><p class="product-category">${esc(state.categories.find(c=>c.slug===p.category)?.title||'Материалы')}</p><h2>${esc(p.title)}</h2><p class="product-description">${esc(p.course?'Простые приёмы света, фона и кадра для съёмки товара без фотостудии.':p.description)}</p>
-      ${p.course?'<p class="course-card-facts">3 видеоурока · Субтитры · Для начинающих</p>':''}
-      <div class="product-bottom"><span class="price">${p.course&&state.demo?'Бесплатно':p.price}<small>${p.course&&state.demo?'в демо':state.demo?'демо-Stars':'Stars'}</small></span><button type="button" class="button primary btn" data-buy="${esc(p.sku)}">${p.course?'Купить доступ':'Выбрать'}</button>${p.course?'<p class="buy-hint">Уроки откроются сразу после подтверждения</p>':''}</div>
-      ${p.course?`<div class="course-card-program"><h3>Программа курса</h3><ul>${p.course.lessons.map(l=>`<li><span>${esc(l.title)}</span><small>${l.seconds} сек.</small></li>`).join('')}</ul><details><summary>Посмотреть бесплатный фрагмент</summary><video controls playsinline preload="none" poster="${esc(p.course.cover)}" src="${esc(p.course.preview)}" aria-label="Бесплатный фрагмент урока"><track kind="captions" srclang="ru" label="Русский" src="${esc(p.course.preview_captions)}"></video></details></div>`:''}</div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
+      <div class="product-bottom"><span class="price">${p.price}<small>Stars</small></span><button type="button" class="button primary btn" data-buy="${esc(p.sku)}">${p.course?'Купить курс':'Выбрать'}</button></div>
+      ${p.course?`<div class="course-card-program"><details><summary>Программа курса <small>3 урока</small></summary><ul>${p.course.lessons.map(l=>`<li><span>${esc(l.title)}</span><small>${l.seconds} сек.</small></li>`).join('')}</ul></details><details><summary>Смотреть фрагмент</summary><video controls playsinline preload="none" poster="${esc(p.course.cover)}" src="${esc(p.course.preview)}" aria-label="Бесплатный фрагмент урока"><track kind="captions" srclang="ru" label="Русский" src="${esc(p.course.preview_captions)}"></video></details></div>`:''}</div></article>`).join('') : '<div class="empty"><h2>Ничего не нашли</h2><p>Попробуйте другой запрос или посмотрите весь каталог.</p><button type="button" class="button" data-clear-filters>Показать все товары</button></div>';
     if (active) $('categories').querySelector(`[data-category="${active}"]`)?.focus({preventScroll:true});
     setBusy(busy);
   }
@@ -62,12 +62,11 @@
     backButton(); window.scrollTo(0,0);
   }
   function render() {
-    $('demo-notice').hidden = !state.demo;
-    $('mode-label').textContent = state.demo ? 'Демо' : 'Магазин';
+    $('mode-label').textContent = state.demo ? 'Демо · без списаний' : 'Магазин';
     $('purchase-count').textContent = state.stats.paid;
     renderCatalog();
     const date = value => new Date(value).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-    $('orders').innerHTML = state.orders.length ? state.orders.map(o => `<article class="purchase"><div class="purchase-top"><span>№ ${esc(o.number)}</span><span class="order-status">${esc(o.status_label)}</span></div><h2>${esc(o.title)}</h2><p>${o.amount} ${state.demo?'демо-Stars':'Stars'}</p><p>${o.access?(o.access_until?'Доступ до '+date(o.access_until):'Доступ без ограничения срока'):o.status==='paid'?'Срок доступа закончился':'Материалы ещё не доступны'}</p>${o.access&&o.course?`<button class="button primary" type="button" data-watch="${o.id}">Смотреть уроки</button>`:o.access?`<button class="button primary" type="button" data-deliver="${o.id}">Получить ZIP в чат</button>`:o.status==='pending'?`<button class="button primary" type="button" data-checkout="${o.id}">Продолжить покупку</button>`:`<button class="button" type="button" data-buy="${esc(o.sku)}">${o.status==='paid'?'Продлить доступ':'Выбрать снова'}</button>`}</article>`).join('') : '<div class="empty"><h2>Пока нет покупок</h2><p>Выберите набор в магазине. После покупки материалы будут доступны здесь и в чат-боте.</p><button type="button" class="button primary" data-tab="store">Открыть магазин</button></div>';
+    $('orders').innerHTML = state.orders.length ? state.orders.map(o => `<article class="purchase"><div class="purchase-top"><span>№ ${esc(o.number)}</span><span class="order-status">${esc(o.status_label)}</span></div><h2>${esc(o.title)}</h2><p>${o.amount} Stars</p><p>${o.access?(o.access_until?'Доступ до '+date(o.access_until):'Доступ без ограничения срока'):o.status==='paid'?'Срок доступа закончился':'Материалы ещё не доступны'}</p>${o.access&&o.course?`<button class="button primary" type="button" data-watch="${o.id}">Смотреть уроки</button>`:o.access?`<button class="button primary" type="button" data-deliver="${o.id}">Получить ZIP в чат</button>`:o.status==='pending'?`<button class="button primary" type="button" data-checkout="${o.id}">Продолжить покупку</button>`:`<button class="button" type="button" data-buy="${esc(o.sku)}">${o.status==='paid'?'Продлить доступ':'Выбрать снова'}</button>`}</article>`).join('') : '<div class="empty"><h2>Пока нет покупок</h2><p>Выберите курс в магазине.</p><button type="button" class="button primary" data-tab="store">Открыть магазин</button></div>';
     $('entry').hidden = true; $('app').hidden = false; setBusy(busy);
   }
   async function request(path, data) {
@@ -81,7 +80,7 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Не удалось выполнить действие.');
       if (result.state) { state = result.state; render(); }
-      if (result.message) notice(result.message);
+      if (result.message) notice(result.message==='Демо-покупка завершена. Stars не списывались.'?'Покупка завершена.':result.message);
       return result;
     } catch (error) {
       notice(error.name==='TimeoutError'?'Сервер долго отвечает. Повторите действие.':error.message || 'Проверьте подключение и повторите действие.',true);
@@ -94,10 +93,12 @@
     selected = id;
     $('checkout-title').textContent = order.title;
     $('checkout-description').textContent = state.products.find(p=>p.sku===order.sku)?.description || '';
-    $('checkout-price').textContent = order.amount + (state.demo?' демо-Stars':' Stars');
-    $('checkout-label').textContent = state.demo?'ДЕМО-ПОКУПКА':'ОПЛАТА STARS';
-    $('checkout-notice').textContent = order.course&&state.demo?'Демо-покупка без списания Stars. После подтверждения можно сразу смотреть уроки.':state.demo?'Это имитация покупки. Stars не списываются. После подтверждения можно получить ZIP в чат с ботом.':'Оплата откроется в Telegram. Доступ появится после подтверждения платежа.';
-    $('confirm').textContent = state.demo?'Получить без списания':'Оплатить Stars';
+    $('checkout-description').hidden=!!order.course;
+    $('checkout-price').textContent = order.amount + ' Stars';
+    $('checkout-label').textContent = 'Подтверждение';
+    $('checkout-notice').hidden=state.demo;
+    $('checkout-notice').textContent=state.demo?'':'Оплата откроется в Telegram.';
+    $('confirm').textContent = state.demo?'Подтвердить покупку':'Оплатить Stars';
     $('checkout-feedback').textContent = '';
     $('checkout').showModal(); backButton();
   }

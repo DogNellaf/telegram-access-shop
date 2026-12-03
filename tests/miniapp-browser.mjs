@@ -39,8 +39,7 @@ try{
  const axe=async()=>{const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();assert.deepEqual(result.violations.map(v=>v.id),[])};
  await check('signed Telegram identity loads branded mobile catalog',async()=>{
   await ready();
-  assert.match(await page.locator('#demo-notice').innerText(),/без списания Stars/);
-  assert.equal(await page.locator('#mode-label').innerText(),'Демо');
+  assert.equal(await page.locator('#mode-label').innerText(),'Демо · без списаний');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await axe();await shot('catalog-mobile');
  });
@@ -62,12 +61,12 @@ try{
   assert.equal(await page.locator('#products [data-buy]').count(),1);
   await page.locator('[data-buy="library"]').click();
   await page.locator('#checkout').waitFor({state:'visible'});
-  assert.match(await page.locator('#checkout-notice').innerText(),/Stars не списываются/);
+  assert.equal(await page.locator('#checkout-notice').isVisible(),false);
   await axe();await shot('checkout-mobile');
   await page.locator('#confirm').click();
   await page.locator('#checkout').waitFor({state:'hidden'});
   await page.locator('[data-deliver]').waitFor();
-  assert.match(await page.locator('#notice').innerText(),/Stars не списывались/);
+  assert.match(await page.locator('#notice').innerText(),/Покупка завершена/);
   await page.reload({waitUntil:'networkidle'});await ready();
   await page.locator('.mini-nav [data-tab="purchases"]').click();
   assert.equal(await page.locator('[data-deliver]').count(),1);
