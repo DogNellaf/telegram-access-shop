@@ -64,7 +64,9 @@ def index(request):
         return HttpResponse("Браузерное демо выключено. Магазин доступен в Telegram.", status=404)
     workspace_for(request)
     return render(
-        request, "shop/index.html", {"base": settings.BASE_PATH, "embedded": request.GET.get("embedded") == "1"}
+        request,
+        "shop/guided.html" if request.GET.get("guided") == "1" else "shop/index.html",
+        {"base": settings.BASE_PATH, "embedded": request.GET.get("embedded") == "1"},
     )
 
 

@@ -9,6 +9,13 @@ order and access service. This is a demonstration project, not a client case.
 
 ![Storefront](docs/storefront.webp)
 
+## Guided purchase
+
+Open `/?guided=1` for the customer walkthrough: one sample product, one checkout
+confirmation without charges, and a real file download. The seller order is shown
+after purchase. This interface uses the same session, orders and access checks as
+the full storefront. `embedded=1` supports the portfolio frame.
+
 ## Run
 
 ```sh

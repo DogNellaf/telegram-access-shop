@@ -180,6 +180,15 @@ class ApiTests(TestCase):
             self.assertEqual(self.client.get("/api/state").status_code, 404)
             self.assertEqual(self.post("/api/orders", {"sku": "brief"}).status_code, 404)
 
+    def test_guided_page_uses_same_session_and_respects_demo_mode(self):
+        workspace_id = self.client.session["workspace"]
+        response = self.client.get("/?guided=1&embedded=1")
+        self.assertTemplateUsed(response, "shop/guided.html")
+        self.assertContains(response, "Подтвердить демо-покупку")
+        self.assertEqual(self.client.session["workspace"], workspace_id)
+        with override_settings(DEMO_MODE=False):
+            self.assertEqual(self.client.get("/?guided=1").status_code, 404)
+
     def test_reset_increments_generation_and_rejects_stale_creates(self):
         self.post("/api/orders", {"sku": "brief"})
         reset = self.post("/api/reset")

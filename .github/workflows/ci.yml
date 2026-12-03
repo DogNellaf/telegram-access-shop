@@ -33,6 +33,7 @@ jobs:
       - run: npm ci && npx playwright install --with-deps chromium
       - run: python manage.py runserver 127.0.0.1:8097 --noreload &
       - run: node tests/browser.mjs
+      - run: node tests/guided-browser.mjs
       - run: node tests/miniapp-browser.mjs
   image:
     if: github.event_name == 'push'
